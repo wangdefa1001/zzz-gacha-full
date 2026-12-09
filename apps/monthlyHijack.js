@@ -60,9 +60,8 @@ export class MonthlyHijack extends plugin {
       nickname = (p && p.nickname) || ''
     } catch (e) { /* ignore */ }
 
-    // 默认隐藏数量为 0 的项；若全为 0 则显示全部
-    const shown = res.items.filter((i) => i.count > 0)
-    const items = shown.length ? shown : res.items
+    // 始终展示全部 5 项（数量为 0 也不隐藏）
+    const items = res.items
 
     const zzzStyle = fileUrl(ZZZ_STYLE)
     const selfStyle = fileUrl(path.join(SELF_RES, 'index.css'))
@@ -85,8 +84,6 @@ export class MonthlyHijack extends plugin {
       return true
     }
 
-    const line = res.items.map((i) => i.name + ' ' + i.count).join(' ｜ ')
-    await this.reply('当前资源：' + line)
     return true
   }
 }

@@ -1,16 +1,8 @@
 {
   "name": "zzz-gacha-full",
   "version": "1.0.0",
-  "description": "绝区零全量抽卡记录补全 + %菲林显示当前资源（不改 ZZZ-Plugin 源码，复用其 dist 模块）",
   "type": "module",
-  "main": "index.js",
-  "private": false,
-  "license": "MIT",
-  "author": "wangdefa1001",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/wangdefa1001/zzz-gacha-full.git"
-  },
-  "keywords": ["yunzai", "trss", "zzz", "绝区零", "抽卡", "gacha", "plugin"],
-  "engines": { "node": ">=18" }
+  "private": true,
+  "description": "绝区零全量抽卡记录补全（不改 ZZZ-Plugin 源码，复用其 dist 模块）",
+  "main": "index.js"
 }
