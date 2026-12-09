@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{@zzzStyle}}">
+  <link rel="stylesheet" href="{{@selfStyle}}">
+  <title>当前资源</title>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="title">当前资源</div>
+      <div class="ver">{{if ver}}版本 {{ver}}{{/if}}</div>
+    </div>
+    <div class="user">
+      {{if nickname}}<span class="nick">{{nickname}}</span>{{/if}}
+      <span class="uid">UID {{uid}}</span>
+    </div>
+
+    <div class="grid">
+      {{each items it}}
+      <div class="cell">
+        <div class="icon {{it.cls}}"></div>
+        <div class="name">{{it.name}}</div>
+        <div class="count">{{it.count}}</div>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="foot">
+      <span>数据来源：官方抽卡记录 · 当前持有量</span>
+      <span class="ts">{{ts}}</span>
+    </div>
+  </div>
+</body>
+</html>
