@@ -1,11 +1,11 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  font-family: "zzz", "HYWenHei-55W", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-  background: #0c0d12;
-  display: flex; justify-content: center; padding: 18px;
+  font-family: "HYWenHei-55W", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  background: transparent;
+  display: inline-block;
 }
 .card {
-  width: 640px;
+  width: 560px;
   background: linear-gradient(155deg, #21242e 0%, #14161d 55%, #0f1116 100%);
   border-radius: 20px;
   border: 1px solid rgba(255,217,74,.18);
@@ -106,8 +106,8 @@ body {
   background-repeat: no-repeat; background-position: center; background-size: contain;
 }
 .hic.feilin { background-image: url("images/icon-feilin.png"); }
-.hic.recharge { background-image: url("images/icon-feilin-recharge.png"); }
-.hic.tapeenc { background-image: url("images/icon-tape-enc.png"); }
+.hic.feilin-recharge { background-image: url("images/icon-feilin-recharge.png"); }
+.hic.tape-enc { background-image: url("images/icon-tape-enc.png"); }
 .hic.tape { background-image: url("images/icon-tape.png"); }
 .hic.boopon { background-image: url("images/icon-bangboo.png"); }
 .hold-cell .hnum { font-size: 17px; font-weight: 800; color: #fff; }
