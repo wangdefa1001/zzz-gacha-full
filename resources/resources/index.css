@@ -1,15 +1,16 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  font-family: "HYWenHei-55W", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-  background: transparent;
+  /* zzz 字体只有 400 字重，统一用 400 避免浏览器合成加粗导致发糊 */
+  font-family: "zzz", "HYWenHei-55W", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-weight: 400;
+  background: #14161d;
   display: inline-block;
+  text-rendering: optimizeLegibility;
 }
 .card {
   width: 560px;
   background: linear-gradient(155deg, #21242e 0%, #14161d 55%, #0f1116 100%);
-  border-radius: 20px;
   border: 1px solid rgba(255,217,74,.18);
-  box-shadow: 0 10px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
   color: #e8e8ec;
   position: relative;
   overflow: hidden;
@@ -32,18 +33,17 @@ body {
 }
 .head .htitle { display: flex; align-items: center; gap: 12px; }
 .head .badge {
-  width: 8px; height: 30px; border-radius: 4px;
+  width: 8px; height: 30px;
   background: linear-gradient(180deg, #ffd94a, #ff9d2e);
-  box-shadow: 0 0 12px rgba(255,193,7,.5);
 }
-.head .title { font-size: 27px; font-weight: 800; letter-spacing: 1px; color: #fff; }
-.head .title small { font-size: 13px; font-weight: 500; color: #ffcf5c; margin-left: 8px; letter-spacing: 0; }
+.head .title { font-size: 27px; font-weight: 400; letter-spacing: 1px; color: #fff; }
+.head .title small { font-size: 13px; font-weight: 400; color: #ffcf5c; margin-left: 8px; letter-spacing: 0; }
 .head .month {
-  font-size: 14px; font-weight: 700; color: #0c0d12; background: #ffd94a;
-  padding: 5px 14px; border-radius: 20px; letter-spacing: .5px;
+  font-size: 14px; font-weight: 400; color: #0c0d12; background: #ffd94a;
+  padding: 5px 14px; letter-spacing: .5px;
 }
 .user { display: flex; align-items: center; gap: 12px; padding: 12px 26px 0; font-size: 14px; }
-.user .nick { color: #ffd94a; font-weight: 700; }
+.user .nick { color: #ffd94a; font-weight: 400; }
 .user .dot { color: #4a4f5a; }
 .user .uid { color: #9096a2; font-size: 13px; }
 .user .ver { margin-left: auto; color: #6f7580; font-size: 12px; }
@@ -51,8 +51,8 @@ body {
 /* 区块通用 */
 .section { padding: 18px 26px 0; }
 .sec-head { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
-.sec-head .bar { width: 4px; height: 17px; border-radius: 2px; background: #ffd94a; }
-.sec-head .name { font-size: 17px; font-weight: 700; color: #f0f0f2; }
+.sec-head .bar { width: 4px; height: 17px; background: #ffd94a; }
+.sec-head .name { font-size: 17px; font-weight: 400; color: #f0f0f2; }
 .sec-head .sub { font-size: 12px; color: #7d838d; margin-left: 4px; }
 
 /* 收入预览 */
@@ -60,7 +60,7 @@ body {
 .income-cell {
   flex: 1; background: rgba(255,255,255,.035);
   border: 1px solid rgba(255,255,255,.06);
-  border-radius: 14px; padding: 14px 8px 12px; text-align: center;
+  padding: 14px 8px 12px; text-align: center;
 }
 .income-cell .ic {
   width: 46px; height: 46px; margin: 0 auto 8px;
@@ -69,7 +69,7 @@ body {
 .ic.feilin { background-image: url("images/icon-feilin.png"); }
 .ic.tape { background-image: url("images/icon-tape-combined.png"); }
 .ic.boopon { background-image: url("images/icon-bangboo.png"); }
-.income-cell .num { font-size: 25px; font-weight: 800; color: #fff; line-height: 1.1; }
+.income-cell .num { font-size: 25px; font-weight: 400; color: #fff; line-height: 1.1; }
 .income-cell .num.hl { color: #ffd94a; }
 .income-cell .lbl { font-size: 12px; color: #9aa0aa; margin-top: 4px; }
 
@@ -78,11 +78,11 @@ body {
 .compose-list { display: flex; flex-direction: column; gap: 11px; }
 .c-row .info { display: flex; align-items: baseline; margin-bottom: 5px; font-size: 13px; }
 .c-row .info .cname { color: #d5d9e0; }
-.c-row .info .cdot { width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; display: inline-block; }
-.c-row .info .cval { margin-left: auto; color: #fff; font-weight: 700; }
+.c-row .info .cdot { width: 8px; height: 8px; margin-right: 8px; display: inline-block; }
+.c-row .info .cval { margin-left: auto; color: #fff; font-weight: 400; }
 .c-row .info .cpct { color: #8b919b; font-size: 12px; margin-left: 10px; width: 40px; text-align: right; }
-.c-row .track { height: 8px; background: rgba(255,255,255,.07); border-radius: 5px; overflow: hidden; }
-.c-row .track .fill { height: 100%; border-radius: 5px; }
+.c-row .track { height: 8px; background: rgba(255,255,255,.07); overflow: hidden; }
+.c-row .track .fill { height: 100%; }
 .f1 { background: linear-gradient(90deg,#ff5b5b,#ff8a5b); }
 .f2 { background: linear-gradient(90deg,#ff9d2e,#ffc02e); }
 .f3 { background: linear-gradient(90deg,#ffd94a,#e8e834); }
@@ -99,7 +99,7 @@ body {
 .hold-cell {
   flex: 1; background: rgba(255,255,255,.03);
   border: 1px solid rgba(255,255,255,.05);
-  border-radius: 12px; padding: 10px 4px 9px; text-align: center;
+  padding: 10px 4px 9px; text-align: center;
 }
 .hold-cell .hic {
   width: 34px; height: 34px; margin: 0 auto 4px;
@@ -110,7 +110,7 @@ body {
 .hic.tape-enc { background-image: url("images/icon-tape-enc.png"); }
 .hic.tape { background-image: url("images/icon-tape.png"); }
 .hic.boopon { background-image: url("images/icon-bangboo.png"); }
-.hold-cell .hnum { font-size: 17px; font-weight: 800; color: #fff; }
+.hold-cell .hnum { font-size: 17px; font-weight: 400; color: #fff; }
 .hold-cell .hlbl { font-size: 11px; color: #868c96; margin-top: 2px; }
 
 /* 底部 */

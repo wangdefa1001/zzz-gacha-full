@@ -112,7 +112,7 @@ export class MonthlyHijack extends plugin {
 
     try {
       await this._render('resources/index', {
-        uid, nickname, ver: (monthlyRaw && monthlyRaw.data_month) || (res && res.ver) || '',
+        uid, nickname, ver: (res && res.ver) || '',
         monthLabel: view.monthLabel,
         income: view.income, components: view.components, holdItems: view.holdItems,
         hasIncome: !!monthlyRaw, hasHold: !!res,
