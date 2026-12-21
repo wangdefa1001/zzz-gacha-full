@@ -30,6 +30,10 @@ function fmtOfficial(uid, stat) {
     const s = stat[name]
     if (!s) continue
     if (s.note === 'no-official') { lines.push(`${name}：官方无数据，保持原样`); continue }
+    if (s.note === 'incomplete') {
+      lines.push(`${name}：官方 S 阶梯不完整（拿到 ${s.ladderCount}/${s.sCountOfficial} 金），已跳过重建、保留原记录，避免抽数被撑大。请稍后重试或检查 Cookie/网络。`)
+      continue
+    }
     if (s.note === 'dry') {
       const pm = s.pityMatch ? 'pity✓' : 'pity✗'
       lines.push(`${name}：现有 ${s.existing} → 官方 ${s.officialTotal}（补 ${s.added}），S ${s.sCount}/${s.officialSCount} ${pm}，最早 ${s.earliestOld || '—'} → ${s.earliestNew || '—'}`)
@@ -170,6 +174,7 @@ export class GachaFull extends plugin {
           const off = await offFillOne(ctx, { dry })
           const parts = POOL_ORDER.filter((n) => off[n]).map((n) => {
             const s = off[n]
+            if (s.note === 'incomplete') return `${n} 阶梯不全(${s.ladderCount}/${s.sCountOfficial})已跳过`
             return `${n} ${s.rebuilt || s.existing}/${s.officialTotal || s.existing}`
           })
           line += ' ' + parts.join('，')
