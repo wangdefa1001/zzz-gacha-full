@@ -29,8 +29,8 @@ body::after {
 .hero .hero-portrait {
   position:absolute; right:0px; top:56%; transform:translateY(-50%);
   width:370px; height:435px; z-index:0; overflow:visible;
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 14%, #000 62%, transparent 90%);
-  mask-image:linear-gradient(to bottom, transparent 0%, #000 14%, #000 62%, transparent 90%);
+  -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 70%, transparent 98%);
+  mask-image:linear-gradient(to bottom, #000 0%, #000 70%, transparent 98%);
 }
 .hero .hero-portrait-inner {
   width:100%; height:100%; position:relative;
@@ -41,8 +41,8 @@ body::after {
 .hero .heroimg {
   position:absolute; left:50%; top:0; transform:translateX(-50%);
   height:560px; width:auto; max-width:none; opacity:.95;
-  -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 50%, rgba(0,0,0,.5) 66%, transparent 78%);
-  mask-image:linear-gradient(to bottom, #000 0%, #000 50%, rgba(0,0,0,.5) 66%, transparent 78%);
+  -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 62%, rgba(0,0,0,.5) 80%, transparent 96%);
+  mask-image:linear-gradient(to bottom, #000 0%, #000 62%, rgba(0,0,0,.5) 80%, transparent 96%);
 }
 .hero .hero-body { position:relative; z-index:1; padding-top:30px; }
 .hero h1 { font-size:46px; color:#ffd24a; letter-spacing:1px; line-height:1.3; font-family:"zzz",sans-serif; font-weight:400; }
