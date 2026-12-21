@@ -5,85 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{@zzzStyle}}">
   <link rel="stylesheet" href="{{@selfStyle}}">
-  <title>菲林账本</title>
+  <title>我的菲林</title>
 </head>
 <body>
-<div class="card">
-  <div class="head">
-    <div class="htitle">
-      <div class="badge"></div>
-      <div class="title">菲林账本 <small>FILIN LEDGER</small></div>
-    </div>
-    <div class="month">{{if monthLabel}}{{monthLabel}}{{else}}当月{{/if}}</div>
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand">ZZZ <b>·</b> 绳网档案</span>
+    {{if uid}}<span class="uid">{{if nickname}}{{nickname}} · {{/if}}UID {{uid}}</span>{{/if}}
   </div>
 
-  <div class="user">
-    {{if nickname}}<span class="nick">{{nickname}}</span><span class="dot">·</span>{{/if}}
-    <span class="uid">UID {{uid}}</span>
-    {{if ver}}<span class="ver">版本 {{ver}}</span>{{/if}}
-  </div>
-
-  {{if hasIncome}}
-  <div class="section">
-    <div class="sec-head">
-      <span class="bar"></span>
-      <span class="name">收入预览</span>
-      <span class="sub">统计延迟约 2 小时</span>
+  <div class="hero">
+    <div class="hero-portrait">
+      <div class="hero-portrait-inner">
+        {{if roleUrl}}<img class="heroimg" src="{{roleUrl}}" alt="">{{/if}}
+      </div>
     </div>
-    <div class="income-grid">
-      <div class="income-cell">
-        <div class="ic feilin"></div>
-        <div class="num hl">{{income.poly}}</div>
-        <div class="lbl">菲林</div>
-      </div>
-      <div class="income-cell">
-        <div class="ic tape"></div>
-        <div class="num">{{income.tape}}</div>
-        <div class="lbl">母带</div>
-      </div>
-      <div class="income-cell">
-        <div class="ic boopon"></div>
-        <div class="num">{{income.boopon}}</div>
-        <div class="lbl">邦布券</div>
+    <div class="hero-body">
+      <h1>我的菲林</h1>
+      <div class="sub">在空洞里捞金，在频段里圆梦</div>
+      <div class="current">
+        <div class="tag"><span class="ic"></span>持有菲林</div>
+        <div class="big">{{poly}}</div>
+        <div class="pity">
+          <span class="conv">可换 <b class="big4">{{canPull}}</b> 抽，已垫 <b>{{pity}}</b> 抽</span>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="section compose">
-    <div class="sec-head">
-      <span class="bar"></span>
-      <span class="name">菲林收入组成</span>
-      <span class="sub">各来源占比</span>
+  <div class="sec-title"><span class="bar"></span>绳匠储备<span class="en">RESERVES</span><span class="right">实时同步 · 米游社</span></div>
+  <div class="res-grid">
+    {{each reserves it}}
+    <div class="res-card"><div class="hd"><span class="ic {{it.cls}}"></span>{{it.name}}</div><div class="num">{{it.count}}</div><div class="note">{{it.note}}</div></div>
+    {{/each}}
+  </div>
+
+  <div class="sec-title"><span class="bar"></span>本月进账<span class="en">INCOME</span><span class="right">{{if ver}}版本 {{ver}} · {{/if}}更新于 {{ts}}</span></div>
+  <div class="gain-grid">
+    <div class="gain-card">
+      <div class="label">本月到手<span class="now">本月</span></div>
+      <div class="row"><span><span class="v">{{thisMonth.poly}}</span><span class="u">菲林</span></span></div>
+      <div class="row2"><b>{{thisMonth.tape}}</b> 母带 &nbsp;·&nbsp; <b>{{thisMonth.boopon}}</b> 邦布券</div>
     </div>
+    <div class="gain-card">
+      <div class="label">上月到手</div>
+      <div class="row"><span><span class="v" style="color:#c9cdd6">{{lastMonth.poly}}</span><span class="u">菲林</span></span></div>
+      <div class="row2"><b>{{lastMonth.tape}}</b> 母带 &nbsp;·&nbsp; <b>{{lastMonth.boopon}}</b> 邦布券</div>
+    </div>
+  </div>
+
+  <div class="sec-title"><span class="bar"></span>菲林来源<span class="en">BREAKDOWN</span><span class="right">本月收入占比</span></div>
+  <div class="compose">
     <div class="compose-list">
       {{each components c}}
-      <div class="c-row">
-        <div class="info"><span class="cdot {{c.dcls}}"></span><span class="cname">{{c.name}}</span><span class="cval">{{c.num}}</span><span class="cpct">{{c.percent}}%</span></div>
-        <div class="track"><div class="fill {{c.fill}}" style="width: {{c.percent}}%"></div></div>
-      </div>
+      <div class="c-row"><div class="info"><span class="cdot {{c.dcls}}"></span><span class="cname">{{c.name}}</span><span class="cval">{{c.num}}</span><span class="cpct">{{c.percent}}%</span></div><div class="track"><div class="fill {{c.fill}}" style="width: {{c.percent}}%"></div></div></div>
       {{/each}}
     </div>
   </div>
-  {{/if}}
-
-  {{if hasHold}}
-  <div class="section holding">
-    <div class="sec-head">
-      <span class="bar"></span>
-      <span class="name">当前持有资源</span>
-      <span class="sub">官方抽卡记录 · 实时持有量</span>
-    </div>
-    <div class="hold-grid">
-      {{each holdItems it}}
-      <div class="hold-cell"><div class="hic {{it.cls}}"></div><div class="hnum">{{it.countFmt}}</div><div class="hlbl">{{it.name}}</div></div>
-      {{/each}}
-    </div>
-  </div>
-  {{/if}}
 
   <div class="foot">
-    <span class="tips">菲林收入不含充值兑换部分 · 数据来源：米游社官方接口</span>
-    <span class="ts">{{ts}}</span>
+    <span class="wish">✦ 祝绳匠十连全金，出货不断</span>
+    <span class="ver">绳网档案 · {{if ver}}版本 {{ver}} · {{/if}}{{ts}}</span>
   </div>
 </div>
 </body>

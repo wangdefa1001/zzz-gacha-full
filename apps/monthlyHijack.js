@@ -4,7 +4,8 @@ import plugin from '../../../lib/plugins/plugin.js'
 import { resolveBinding } from '../lib/resolve.js'
 import { fetchCurResources } from '../lib/resources.js'
 import { mods } from '../lib/mods.js'
-import { resolveMonth, buildLedgerView, buildCollectView } from '../lib/monthlyView.js'
+import { resolveMonth, buildV31View, buildCollectView } from '../lib/monthlyView.js'
+import { pickRoleArt } from '../lib/roleArt.js'
 
 // 本插件自身的 resources 目录（与 ZZZ 无关）
 const SELF_RES = path.join(process.cwd(), 'plugins', 'zzz-gacha-full', 'resources', 'resources')
@@ -20,6 +21,16 @@ const MONTHLY_REG = `^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:${KEY})(?:(\\d{4}
 
 function fileUrl(p) {
   try { return pathToFileURL(p).href } catch { return 'file://' + p }
+}
+
+/** YYYYMM -> 上/下个月的 YYYYMM */
+function shiftMonth(ym, delta) {
+  const s = String(ym || '')
+  if (!/^\d{6}$/.test(s)) return ''
+  const y = +s.slice(0, 4)
+  const m = +s.slice(4, 6)
+  const d = new Date(y, m - 1 + delta, 1)
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
 export class MonthlyHijack extends plugin {
@@ -97,6 +108,14 @@ export class MonthlyHijack extends plugin {
       monthlyRaw = await m.getMonthly(ctx.api, ctx.deviceFp, monthArg)
     } catch (e) { monthlyRaw = null }
 
+    // 上月月报（用于「上月到手」对比；失败不影响主流程）
+    const curMonth = monthArg || resolveMonth('', '')
+    const lastMonth = shiftMonth(curMonth, -1)
+    let lastRaw = null
+    try {
+      if (lastMonth) lastRaw = await m.getMonthly(ctx.api, ctx.deviceFp, lastMonth)
+    } catch (e) { lastRaw = null }
+
     // 当前持有资源
     let res = null
     try { res = await fetchCurResources(ctx.ck, uid, ctx.region || 'prod_gf_cn') }
@@ -105,25 +124,23 @@ export class MonthlyHijack extends plugin {
     // 两者都没有：交回原插件，避免空白图
     if (!monthlyRaw && !res) return false
 
-    const view = buildLedgerView(monthlyRaw, res && res.items, {
-      withYear: !!monthArg,
-      fallbackMonth: monthArg ? `${+monthArg.slice(-2)}月` : '',
+    const role = pickRoleArt()
+    const view = buildV31View(monthlyRaw, lastRaw, res, {
+      uid, nickname,
+      roleUrl: role ? role.url : '',
+      ts: new Date().toLocaleString('zh-CN', { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
     })
 
     try {
-      await this._render('resources/index', {
-        uid, nickname, ver: (res && res.ver) || '',
-        monthLabel: view.monthLabel,
-        income: view.income, components: view.components, holdItems: view.holdItems,
-        hasIncome: !!monthlyRaw, hasHold: !!res,
-      })
+      await this._render('resources/index', view)
     } catch (e) {
-      const lines = [`菲林账本（UID ${uid}${view.monthLabel ? ' · ' + view.monthLabel : ''}）`]
+      const lines = [`我的菲林（UID ${uid}）`]
+      lines.push(`持有菲林 ${view.poly} · 可换 ${view.canPull} 抽 · 已垫 ${view.pity} 抽`)
+      if (res) lines.push(`储备：${view.reserves.map((r) => r.name + ' ' + r.count).join(' / ')}`)
       if (monthlyRaw) {
-        lines.push(`收入：菲林 ${view.income.poly} / 母带 ${view.income.tape} / 邦布券 ${view.income.boopon}`)
+        lines.push(`本月到手：菲林 ${view.thisMonth.poly} / 母带 ${view.thisMonth.tape} / 邦布券 ${view.thisMonth.boopon}`)
         for (const c of view.components) lines.push(`  ${c.name}：${c.num}（${c.percent}%）`)
       }
-      if (res) lines.push(`持有：${res.items.map((i) => i.name + ' ' + i.count).join(' / ')}`)
       await this.reply(lines.join('\n'))
     }
     return true
