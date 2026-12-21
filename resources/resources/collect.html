@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{@zzzStyle}}">
+  <link rel="stylesheet" href="{{@collectStyle}}">
+  <title>菲林统计</title>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <div class="htitle">
+      <div class="badge"></div>
+      <div class="title">菲林统计 <small>INCOME HISTORY</small></div>
+    </div>
+    <div class="range">{{range}}</div>
+  </div>
+
+  <div class="user">
+    {{if nickname}}<span class="nick">{{nickname}}</span><span class="dot">·</span>{{/if}}
+    <span class="uid">UID {{uid}}</span>
+  </div>
+
+  <div class="section">
+    <div class="sec-head">
+      <span class="bar"></span>
+      <span class="name">累计收入</span>
+      <span class="sub">共 {{monthCount}} 个月</span>
+    </div>
+    <div class="total-grid">
+      <div class="total-cell">
+        <div class="ic feilin"></div>
+        <div class="num">{{total.poly}}</div>
+        <div class="lbl">菲林</div>
+      </div>
+      <div class="total-cell">
+        <div class="ic tape"></div>
+        <div class="num">{{total.tape}}</div>
+        <div class="lbl">母带（加密+原装）</div>
+      </div>
+      <div class="total-cell">
+        <div class="ic boopon"></div>
+        <div class="num">{{total.boopon}}</div>
+        <div class="lbl">邦布券</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head">
+      <span class="bar"></span>
+      <span class="name">每月细则</span>
+      <span class="sub">收入组成</span>
+    </div>
+    <div class="months">
+      {{each months m}}
+      <div class="month-card">
+        <div class="mtop"><span class="mdot"></span><span class="mname">{{m.label}}</span>{{if m.sub}}<span class="msub">{{m.sub}}</span>{{/if}}</div>
+        <div class="mbody">
+          <div class="moverview">
+            <div class="ov"><span class="oic feilin"></span><span class="onum">{{m.overview.poly}}</span><span class="olbl">菲林</span></div>
+            <div class="ov"><span class="oic tape"></span><span class="onum">{{m.overview.tape}}</span><span class="olbl">母带</span></div>
+            <div class="ov"><span class="oic boopon"></span><span class="onum">{{m.overview.boopon}}</span><span class="olbl">邦布券</span></div>
+          </div>
+          <div class="mcomp">
+            {{each m.components c}}
+            <div class="cmp"><span class="cdot {{c.dcls}}"></span><span class="cname">{{c.name}}</span><span class="cval">{{c.num}}</span><span class="cpct">{{c.percent}}%</span></div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="tips">菲林收入不含充值兑换部分 · 数据来源：米游社官方接口</span>
+    <span class="ts">{{ts}}</span>
+  </div>
+</div>
+</body>
+</html>

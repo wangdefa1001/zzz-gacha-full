@@ -4,14 +4,19 @@ import plugin from '../../../lib/plugins/plugin.js'
 import { resolveBinding } from '../lib/resolve.js'
 import { fetchCurResources } from '../lib/resources.js'
 import { mods } from '../lib/mods.js'
+import { resolveMonth, buildLedgerView, buildCollectView } from '../lib/monthlyView.js'
 
 // 本插件自身的 resources 目录（与 ZZZ 无关）
 const SELF_RES = path.join(process.cwd(), 'plugins', 'zzz-gacha-full', 'resources', 'resources')
 // 复用 ZZZ 的 @font-face 中文字体样式
 const ZZZ_STYLE = path.join(process.cwd(), 'plugins', 'ZZZ-Plugin', 'resources', 'common', 'style', 'index.css')
 
-// 仅裸 `%菲林`（不带月份参数）被劫持；%菲林9月 / %菲林统计 / %菲林上月 等仍走 ZZZ 原月报
-const BARE_REG = '^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?菲林$'
+// 指令关键词（与 ZZZ-Plugin 原月报一致）
+const KEY = 'monthly|菲林|邦布券|收入|月报'
+// 统计类：如 %菲林统计 / %月报统计 / %收入统计
+const COLLECT_REG = `^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:${KEY})统计$`
+// 月报类：裸 %菲林、%菲林9月、%月报、%收入、%菲林2025年9月、%菲林上月 等
+const MONTHLY_REG = `^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:${KEY})(?:(\\d{4})年)?(?:(\\d{1,2}|上)月)?$`
 
 function fileUrl(p) {
   try { return pathToFileURL(p).href } catch { return 'file://' + p }
@@ -21,10 +26,13 @@ export class MonthlyHijack extends plugin {
   constructor() {
     super({
       name: '[zzz-gacha-full]菲林资源',
-      dsc: '劫持 %菲林，展示当前资源（菲林/加密母带/原装母带/邦布券/复色菲林）',
+      dsc: '劫持 %菲林 系列月报，展示菲林账本 / 收入统计 / 当前资源',
       event: 'message',
       priority: 60, // 低于 ZZZ 月报(70)，先于其匹配并截停
-      rule: [{ reg: BARE_REG, fnc: 'curResources' }],
+      rule: [
+        { reg: COLLECT_REG, fnc: 'collectView' },
+        { reg: MONTHLY_REG, fnc: 'monthlyView' },
+      ],
     })
   }
 
@@ -35,55 +43,119 @@ export class MonthlyHijack extends plugin {
     return uid ? String(uid) : null
   }
 
-  async curResources() {
+  /** 绑定 + 昵称（失败不影响主流程） */
+  async _context() {
     let uid
     try { uid = await this._uid() } catch (e) { uid = null }
-    if (!uid) return false // 未绑定：交回原插件（会给出绑定提示）
-
+    if (!uid) return null
     let ctx
     try { ctx = await resolveBinding(this.e, uid, this.e.user_id) }
-    catch (e) { return false } // 无 ck / 绑定异常：交回原插件保持原体验
-    if (!ctx || !ctx.ck) return false
-
-    let res
-    try { res = await fetchCurResources(ctx.ck, uid, ctx.region || 'prod_gf_cn') }
-    catch (e) {
-      await this.reply('获取当前资源失败：' + (e.message || e))
-      return true
-    }
-
-    // 昵称（可选，失败不影响）
+    catch (e) { return null }
+    if (!ctx || !ctx.ck) return null
     let nickname = ''
     try {
       const pd = await ctx.api.getFinalData('zzzUser')
       const p = (pd && pd.list && (pd.list.find((x) => String(x.game_uid) === uid) || pd.list[0])) || null
       nickname = (p && p.nickname) || ''
     } catch (e) { /* ignore */ }
+    return { uid, ctx, nickname }
+  }
 
-    // 始终展示全部 5 项（数量为 0 也不隐藏）
-    const items = res.items
+  /** 解析指令里的年月参数 */
+  _parseMonthArg() {
+    const m = String(this.e.msg || '').match(/(?:(\d{4})年)?(?:(\d{1,2}|上)月)?$/)
+    if (!m) return ''
+    return resolveMonth(m[1], m[2]) || ''
+  }
 
+  async _render(tpl, data) {
     const zzzStyle = fileUrl(ZZZ_STYLE)
     const selfStyle = fileUrl(path.join(SELF_RES, 'index.css'))
-
-    const data = {
-      uid: uid, nickname: nickname, ver: res.ver,
-      items: items, allItems: res.items, total: res.total,
+    const collectStyle = fileUrl(path.join(SELF_RES, 'collect.css'))
+    const full = Object.assign({}, data, {
+      uid: data.uid, nickname: data.nickname,
+      ver: data.ver || '', zzzStyle, selfStyle, collectStyle,
       ts: new Date().toLocaleString('zh-CN', { hour12: false }),
-      zzzStyle: zzzStyle, selfStyle: selfStyle,
-    }
+    })
+    await this.e.runtime.render('zzz-gacha-full', tpl, full, {
+      beforeRender: ({ data }) => Object.assign({}, data, { zzzStyle, selfStyle, collectStyle }),
+    })
+  }
+
+  /** 月报类：当月/指定月收入 + 收入组成 + 当前持有 */
+  async monthlyView() {
+    const bound = await this._context()
+    if (!bound) return false // 未绑定 / 无 CK：交回原插件保持原体验
+    const { uid, ctx, nickname } = bound
+
+    const monthArg = this._parseMonthArg()
+    const m = await mods()
+
+    // 月报数据（失败则回退到只显示当前持有，不整体失败）
+    let monthlyRaw = null
+    try {
+      monthlyRaw = await m.getMonthly(ctx.api, ctx.deviceFp, monthArg)
+    } catch (e) { monthlyRaw = null }
+
+    // 当前持有资源
+    let res = null
+    try { res = await fetchCurResources(ctx.ck, uid, ctx.region || 'prod_gf_cn') }
+    catch (e) { res = null }
+
+    // 两者都没有：交回原插件，避免空白图
+    if (!monthlyRaw && !res) return false
+
+    const view = buildLedgerView(monthlyRaw, res && res.items, {
+      withYear: !!monthArg,
+      fallbackMonth: monthArg ? `${+monthArg.slice(-2)}月` : '',
+    })
 
     try {
-      await this.e.runtime.render('zzz-gacha-full', 'resources/index', data, {
-        beforeRender: ({ data }) => Object.assign({}, data, { zzzStyle: zzzStyle, selfStyle: selfStyle }),
+      await this._render('resources/index', {
+        uid, nickname, ver: (monthlyRaw && monthlyRaw.data_month) || (res && res.ver) || '',
+        monthLabel: view.monthLabel,
+        income: view.income, components: view.components, holdItems: view.holdItems,
+        hasIncome: !!monthlyRaw, hasHold: !!res,
       })
     } catch (e) {
-      const txt = ['当前资源（UID ' + uid + '）']
-        .concat(res.items.map((i) => i.name + '：' + i.count)).join('\n')
-      await this.reply(txt)
-      return true
+      const lines = [`菲林账本（UID ${uid}${view.monthLabel ? ' · ' + view.monthLabel : ''}）`]
+      if (monthlyRaw) {
+        lines.push(`收入：菲林 ${view.income.poly} / 母带 ${view.income.tape} / 邦布券 ${view.income.boopon}`)
+        for (const c of view.components) lines.push(`  ${c.name}：${c.num}（${c.percent}%）`)
+      }
+      if (res) lines.push(`持有：${res.items.map((i) => i.name + ' ' + i.count).join(' / ')}`)
+      await this.reply(lines.join('\n'))
     }
+    return true
+  }
 
+  /** 统计类：累计收入 + 每月细则 */
+  async collectView() {
+    const bound = await this._context()
+    if (!bound) return false // 未绑定 / 无 CK：交回原插件
+    const { uid, ctx, nickname } = bound
+
+    const m = await mods()
+    let monthsRaw = null
+    try {
+      monthsRaw = await m.getMonthlyCollect(ctx.api, ctx.deviceFp)
+    } catch (e) { monthsRaw = null }
+    if (!monthsRaw || !monthsRaw.length) return false // 无数据：交回原插件
+
+    const view = buildCollectView(monthsRaw)
+    try {
+      await this._render('resources/collect', {
+        uid, nickname, range: view.range, monthCount: view.monthCount,
+        total: view.total, months: view.months,
+      })
+    } catch (e) {
+      const lines = [`菲林统计（UID ${uid}）${view.range ? ' · ' + view.range : ''}`]
+      lines.push(`累计：菲林 ${view.total.poly} / 母带 ${view.total.tape} / 邦布券 ${view.total.boopon}`)
+      for (const mo of view.months) {
+        lines.push(`${mo.label}：菲林 ${mo.overview.poly} / 母带 ${mo.overview.tape} / 邦布券 ${mo.overview.boopon}`)
+      }
+      await this.reply(lines.join('\n'))
+    }
     return true
   }
 }
