@@ -42,6 +42,24 @@ export function supportGuoba() {
           bottomHelpMessage: '开启后 %菲林统计 / %月报统计 / %收入统计 等指令显示本插件的「收入统计」面板；关闭则恢复 ZZZ-Plugin 原统计。修改后无需重启，即时生效。',
           component: 'Switch',
         },
+        {
+          component: 'SOFT_GROUP_BEGIN',
+          label: '练度群排名（ZZZ 未覆盖）',
+        },
+        {
+          field: 'panelRank.enable',
+          label: '启用练度群排名',
+          bottomHelpMessage: '开启后可用 %艾莲排名 / %艾莲排行榜 / %艾莲综合榜 查询群内角色练度排行。数据来自群友 %更新面板 后的本地缓存，不额外请求米游社。',
+          component: 'Switch',
+        },
+        {
+          field: 'panelRank.maxDisplay',
+          label: '每页显示人数',
+          bottomHelpMessage: '群排名每页显示的人数，范围 1~15。',
+          component: 'InputNumber',
+          required: true,
+          componentProps: { min: 1, max: 15, placeholder: '请输入数字' },
+        },
       ],
       // 锅巴读取：返回嵌套对象，与 schema field 的点分路径对应
       getConfigData() {

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{@zzzStyle}}">
+  <link rel="stylesheet" href="{{@rankStyle}}">
+  <title>{{title}}</title>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title"><span class="hash">#</span>{{charName}}排名</h1>
+  <div class="overview">{{overview}}</div>
+
+  {{each rows row}}
+  <div class="row {{if row.no === 1}}best{{/if}}">
+    <div class="no">{{row.no}}</div>
+    <div class="avatar">
+      {{if row.avatarUrl}}<img src="{{@row.avatarUrl}}" alt="">{{else}}<span>{{row.name.slice(0,1)}}</span>{{/if}}
+    </div>
+    <div class="who">
+      <div class="nm">{{row.name}}</div>
+      <div class="meta">{{row.uid}} · {{row.rank}}影</div>
+    </div>
+    <div class="skills">
+      <div class="sk"><div class="lb">普攻</div><div class="v">{{row.skills[0]}}</div></div>
+      <div class="sk"><div class="lb">闪避</div><div class="v">{{row.skills[1]}}</div></div>
+      <div class="sk"><div class="lb">支援</div><div class="v">{{row.skills[2]}}</div></div>
+      <div class="sk"><div class="lb">特殊</div><div class="v">{{row.skills[3]}}</div></div>
+      <div class="sk"><div class="lb">连携</div><div class="v">{{row.skills[4]}}</div></div>
+      <div class="sk"><div class="lb">核心</div><div class="v">{{row.skills[5]}}</div></div>
+    </div>
+    <div class="vline"></div>
+    <div class="weapon">
+      <div class="ico">
+        {{if row.weaponUrl}}<img src="{{@row.weaponUrl}}" alt="">{{else}}<span>▲</span>{{/if}}
+      </div>
+      <div class="info">
+        <div class="nm">{{row.weaponName}}</div>
+        <div class="meta">Lv.{{row.weaponLevel}} · {{row.weaponStar}}星</div>
+      </div>
+    </div>
+    <div class="vline"></div>
+    <div class="score">
+      <div class="lb">{{if weighted}}加权分{{else}}面板分{{/if}}</div>
+      <div class="v">{{row.score}}</div>
+    </div>
+  </div>
+  {{/each}}
+
+  {{if hasNext}}
+  <div class="next">{{nextCmd}}</div>
+  {{/if}}
+  <div class="foot">Created By TRSS-Yunzai &amp; zzz-gacha-full</div>
+</div>
+</body>
+</html>
