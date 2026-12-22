@@ -2,7 +2,9 @@
 
 TRSS-Yunzai（云崽）《绝区零》增强插件：**全量抽卡记录补全** + **`%菲林` 显示当前资源**。
 
-> 本插件不修改 `ZZZ-Plugin` 任何源码，只在运行时复用其 `dist` 模块与数据，安全无侵入。
+> 本插件定位为 **ZZZ-Plugin 的扩展插件**：补充 ZZZ 原插件不支持的内容（全量抽卡补全、菲林账本/收入统计深色面板），不修改 `ZZZ-Plugin` 任何源码，只在运行时复用其 `dist` 模块与数据，安全无侵入。
+>
+> 已适配 **锅巴面板（guoba-plugin-next）**：可在面板「插件配置 → 绝区零增强」里用开关控制是否劫持 ZZZ 月报指令，无需重启、即时生效。
 
 ## 功能
 
@@ -30,6 +32,17 @@ TRSS-Yunzai（云崽）《绝区零》增强插件：**全量抽卡记录补全*
 - 未绑定 / 无 CK / 数据拉取失败时交回原插件，保持原体验；月报与当前持有任一成功即出图。
 - 统计拉取全部历史月份，单个请求失败自动跳过该月。
 
+### 3. 锅巴面板配置（guoba-plugin-next）
+
+安装锅巴面板后，在「插件配置 → 绝区零增强 · 抽卡补全与菲林账本」里可开关以下项（**即时生效，无需重启**）：
+
+| 配置项 | 默认 | 说明 |
+| --- | --- | --- |
+| 劫持账本 | 开 | 关掉后 `%菲林` / `%月报` / `%收入` 等恢复 ZZZ-Plugin 原月报 |
+| 劫持统计 | 开 | 关掉后 `%菲林统计` 等恢复 ZZZ-Plugin 原统计 |
+
+也可手动编辑 `config/config.json`（格式见 `config/config.example.json`）；该文件不纳入 git，更新插件不会被覆盖。
+
 ## 安装
 
 1. 把本仓库克隆/放入 Yunzai 的 `plugins/` 目录：
@@ -53,8 +66,10 @@ git pull
 
 ```
 index.js              插件入口（扫描 apps/*，打印加载横幅）
+guoba.support.js      锅巴面板适配（扩展插件信息 + 劫持开关等配置）
 apps/gachaFull.js     %抽卡补全 系列指令
-apps/monthlyHijack.js %菲林 系列月报劫持（账本/统计）
+apps/monthlyHijack.js %菲林 系列月报劫持（账本/统计，读开关）
+lib/config.js         插件自有配置读写（config/config.json）
 lib/official.js       官方「调配统计」接口
 lib/reconstruct.js    按 S 阶梯整池重建
 lib/fill.js           明细补全（authkey 接口）
@@ -63,6 +78,9 @@ lib/resources.js      当前资源 cur_tickets 解析
 lib/monthlyView.js    月报数据整理（收入组成/母带口径/年月解析）
 lib/resolve.js        CK/绑定解析
 lib/mods.js           惰性复用 ZZZ-Plugin 模块（含月报接口）
+lib/roleArt.js        立绘随机/按编号取图（内联 data URI）
+config/config.json    用户实际配置（锅巴面板写入，不入库）
+resources/common/     锅巴面板插件图标
 resources/resources/  账本+统计卡片模板/CSS/图标
 ```
 

@@ -6,6 +6,7 @@ import { fetchCurResources } from '../lib/resources.js'
 import { mods } from '../lib/mods.js'
 import { resolveMonth, buildV31View, buildCollectView } from '../lib/monthlyView.js'
 import { pickRoleArt } from '../lib/roleArt.js'
+import { getConfig } from '../lib/config.js'
 
 // 本插件自身的 resources 目录（与 ZZZ 无关）
 const SELF_RES = path.join(process.cwd(), 'plugins', 'zzz-gacha-full', 'resources', 'resources')
@@ -95,6 +96,8 @@ export class MonthlyHijack extends plugin {
 
   /** 月报类：当月/指定月收入 + 收入组成 + 当前持有 */
   async monthlyView() {
+    const cfg = getConfig()
+    if (cfg.hijack.ledger === false) return false // 账本劫持关闭：交回 ZZZ 原插件
     const bound = await this._context()
     if (!bound) return false // 未绑定 / 无 CK：交回原插件保持原体验
     const { uid, ctx, nickname } = bound
@@ -148,6 +151,8 @@ export class MonthlyHijack extends plugin {
 
   /** 统计类：累计收入 + 每月细则 */
   async collectView() {
+    const cfg = getConfig()
+    if (cfg.hijack.collect === false) return false // 统计劫持关闭：交回 ZZZ 原插件
     const bound = await this._context()
     if (!bound) return false // 未绑定 / 无 CK：交回原插件
     const { uid, ctx, nickname } = bound

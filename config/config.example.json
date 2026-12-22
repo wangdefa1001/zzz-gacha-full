@@ -1,0 +1,6 @@
+{
+  "hijack": {
+    "ledger": true,
+    "collect": true
+  }
+}

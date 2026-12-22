@@ -6,3 +6,5 @@ temp/
 .env
 .DS_Store
 Thumbs.db
+# 用户实际配置不入库，避免 git pull 覆盖；仅提交 config/config.example.json 示例
+config/config.json
