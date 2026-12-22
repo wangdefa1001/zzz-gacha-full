@@ -9,8 +9,17 @@
 </head>
 <body>
 <div class="wrap">
-  <h1 class="title"><span class="hash">#</span>{{charName}}排名</h1>
+  <h1 class="title"><span class="hash">#</span>{{charName}}面板</h1>
   <div class="overview">{{overview}}</div>
+
+  <div class="note">
+    <h3>群排名说明</h3>
+    <ul>
+      <li><span class="dot d-red"></span><span><b>面板分排名</b>：以练度评分〔驱动盘分×2 + 技能等级 + 角色等级 + 音擎等级/精炼，S级角色与S级音擎加成更高〕为排序的群内排名</span></li>
+      <li><span class="dot d-gold"></span><span><b>加权分排名</b>：在面板分基础上叠加音擎星级、职业契合与驱动盘套装数，综合反映账号养成度</span></li>
+      <li><span class="dot d-gray"></span><span><b>排名范围</b>：本群内 / 群友通过 %更新面板 查看过的面板数据 / 可在锅巴关闭本功能</span></li>
+    </ul>
+  </div>
 
   {{each rows row}}
   <div class="row {{if row.no === 1}}best{{/if}}">

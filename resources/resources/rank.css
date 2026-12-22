@@ -21,10 +21,21 @@ body::after {
 /* 标题：zzz 400、白字、不加粗、不描边、无阴影、字间距0 */
 .title {
   font-size:38px; color:#fff; line-height:1.2; margin-bottom:6px;
-  font-family:"zzz",sans-serif; font-weight:400; letter-spacing:0;
+  font-family:"zzz",sans-serif; font-weight:400; letter-spacing:0; font-style:italic;
 }
 .title .hash { color:#d3bc8e; }
-.overview { font-size:14px; color:#f4e3c6; margin-bottom:16px; font-weight:400; letter-spacing:.5px; }
+.overview { font-size:14px; color:#f4e3c6; margin-bottom:12px; font-weight:400; letter-spacing:.5px; }
+
+/* 群排名说明 */
+.note { background:rgba(14,16,21,.72); border:1px solid rgba(255,210,74,.28); padding:12px 18px; margin-bottom:16px; }
+.note h3 { font-size:14px; color:#ffd24a; font-weight:400; margin-bottom:8px; letter-spacing:1px; }
+.note ul { list-style:none; }
+.note li { font-size:12px; color:#c9cdd6; line-height:1.85; display:flex; align-items:flex-start; gap:9px; font-weight:400; }
+.note li .dot { width:8px; height:8px; border-radius:50%; flex:none; margin-top:7px; }
+.note li .d-red { background:#e5484d; }
+.note li .d-gold { background:#ffd24a; }
+.note li .d-gray { background:#9aa0aa; }
+.note li b { color:#ffd24a; font-weight:400; }
 
 .row {
   display:flex; align-items:center; height:84px;
