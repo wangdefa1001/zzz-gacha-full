@@ -16,8 +16,8 @@ const ZZZ_STYLE = path.join(process.cwd(), 'plugins', 'ZZZ-Plugin', 'resources',
 
 // 指令关键词（与 ZZZ-Plugin 原月报一致）
 const KEY = 'monthly|菲林|邦布券|收入|月报'
-// 统计类：如 %菲林统计 / %月报统计 / %收入统计
-const COLLECT_REG = `^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:${KEY})统计$`
+// 统计类：如 %菲林统计 / %月报统计 / %菲林统计 2（第 2 页）
+const COLLECT_REG = `^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:${KEY})统计(?:\\s*(\\d{1,3}))?$`
 // 月报类：裸 %菲林、%菲林9月、%月报、%收入、%菲林2025年9月、%菲林上月 等
 const MONTHLY_REG = `^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:${KEY})(?:(\\d{4})年)?(?:(\\d{1,2}|上)月)?$`
 
@@ -167,18 +167,25 @@ export class MonthlyHijack extends plugin {
     } catch (e) { monthsRaw = null }
     if (!monthsRaw || !monthsRaw.length) return false // 无数据：交回原插件
 
-    const view = buildCollectView(monthsRaw)
+    const matched = String(this.e.msg || '').match(COLLECT_REG)
+    const page = Number(matched && matched[1]) || 1
+    const keyword = matched ? (matched[0].match(KEY) || ['菲林'])[0] : '菲林'
+    const view = buildCollectView(monthsRaw, { page, pageSize: 6, keyword })
     try {
       await this._render('resources/collect', {
         uid, nickname, range: view.range, monthCount: view.monthCount,
         total: view.total, months: view.months,
+        page: view.page, pageCount: view.pageCount, pageInfo: view.pageInfo,
+        hasPrev: view.hasPrev, hasNext: view.hasNext,
+        pageHint: view.pageHint, prevCmd: view.prevCmd, nextCmd: view.nextCmd,
       })
     } catch (e) {
-      const lines = [`菲林统计（UID ${uid}）${view.range ? ' · ' + view.range : ''}`]
+      const lines = [`菲林统计（UID ${uid}）${view.range ? ' · ' + view.range : ''} · ${view.pageInfo}`]
       lines.push(`累计：菲林 ${view.total.poly} / 母带 ${view.total.tape} / 邦布券 ${view.total.boopon}`)
       for (const mo of view.months) {
         lines.push(`${mo.label}：菲林 ${mo.overview.poly} / 母带 ${mo.overview.tape} / 邦布券 ${mo.overview.boopon}`)
       }
+      if (view.hasNext) lines.push(view.nextCmd)
       await this.reply(lines.join('\n'))
     }
     return true

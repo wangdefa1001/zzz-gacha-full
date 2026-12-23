@@ -14,7 +14,6 @@
       <div class="badge"></div>
       <div class="title">菲林统计 <small>INCOME HISTORY</small></div>
     </div>
-    <div class="range">{{range}}</div>
   </div>
 
   <div class="user">
@@ -51,7 +50,8 @@
     <div class="sec-head">
       <span class="bar"></span>
       <span class="name">每月细则</span>
-      <span class="sub">收入组成</span>
+      <span class="sub">{{pageInfo}}</span>
+      {{if hasPrev || hasNext}}<span class="pg-inline">{{pageHint}}</span>{{/if}}
     </div>
     <div class="months">
       {{each months m}}
@@ -76,7 +76,7 @@
 
   <div class="foot">
     <span class="tips">菲林收入不含充值兑换部分 · 数据来源：米游社官方接口</span>
-    <span class="ts">{{ts}}</span>
+    <span class="ts">zzz-gacha-full</span>
   </div>
 </div>
 </body>

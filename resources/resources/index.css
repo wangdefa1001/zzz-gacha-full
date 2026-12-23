@@ -115,4 +115,4 @@ body::after {
 
 .foot { display:flex; justify-content:space-between; align-items:center; margin-top:26px; font-size:11px; color:#6b707d; letter-spacing:.5px; }
 .foot .wish { color:#8a8f9c; }
-.foot .ver { color:#c9a94a; }
+.foot .ver { color:#8a8f9c; }
