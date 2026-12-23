@@ -5,6 +5,7 @@ import { fillOne } from '../lib/fill.js'
 import { offFillOne, POOL_ORDER } from '../lib/offfill.js'
 import { listAllZzzTargets } from '../lib/enumerate.js'
 import { mods } from '../lib/mods.js'
+import { setUidAndQQ } from '../lib/groupUid.js'
 
 // 与 Yunzai loader 的 zzzReg 规范化对齐：%抽卡补全 会被转成 #绝区零抽卡补全
 const PREFIX = '^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?'
@@ -71,6 +72,7 @@ export class GachaFull extends plugin {
     const user = await m.NoteUser.create(this.e)
     const uid = user.getUid('zzz')
     if (!uid) { await this.reply('uid为空，请先绑定绝区零 Cookie 或扫码登录'); return null }
+    if (this.e?.group_id) await setUidAndQQ(this.e.group_id, String(uid), this.e.user_id)
     return String(uid)
   }
 

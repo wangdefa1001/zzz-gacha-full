@@ -7,6 +7,7 @@ import { mods } from '../lib/mods.js'
 import { resolveMonth, buildV31View, buildCollectView } from '../lib/monthlyView.js'
 import { pickRoleArt } from '../lib/roleArt.js'
 import { getConfig } from '../lib/config.js'
+import { setUidAndQQ } from '../lib/groupUid.js'
 
 // 本插件自身的 resources 目录（与 ZZZ 无关）
 const SELF_RES = path.join(process.cwd(), 'plugins', 'zzz-gacha-full', 'resources', 'resources')
@@ -60,6 +61,8 @@ export class MonthlyHijack extends plugin {
     let uid
     try { uid = await this._uid() } catch (e) { uid = null }
     if (!uid) return null
+    // 登记 UID→QQ，供练度群排名使用（ZZZ 只在挑战指令登记，面板/月报不会）
+    if (this.e?.group_id) await setUidAndQQ(this.e.group_id, uid, this.e.user_id)
     let ctx
     try { ctx = await resolveBinding(this.e, uid, this.e.user_id) }
     catch (e) { return null }

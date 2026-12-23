@@ -13,7 +13,7 @@ export function supportGuoba() {
   return {
     pluginInfo: {
       name: 'zzz-gacha-full',
-      title: '绝区零增强 · 抽卡补全与菲林账本',
+      title: '绝区零插件扩展',
       author: '@wangdefa1001',
       authorLink: 'https://github.com/wangdefa1001',
       link: 'https://github.com/wangdefa1001/zzz-gacha-full',
