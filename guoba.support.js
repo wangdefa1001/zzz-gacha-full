@@ -67,7 +67,7 @@ export function supportGuoba() {
         {
           field: 'guide.enable',
           label: '启用代理人图鉴',
-          bottomHelpMessage: '开启后可用 %艾莲图鉴 / %图鉴 艾莲 查看一图流角色资料（属性、介绍、音擎、驱动盘、材料、技能、影画）。数据首次加载后缓存到本地 data/nanoka。',
+          bottomHelpMessage: '开启后可用 %艾莲图鉴 / %艾莲天赋 / %艾莲命座 查看一图流角色资料、技能与倍率、意象影画。数据首次加载后缓存到本地 data/nanoka。',
           component: 'Switch',
         },
       ],

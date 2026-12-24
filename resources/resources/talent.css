@@ -1,0 +1,56 @@
+* { margin:0; padding:0; box-sizing:border-box }
+body {
+  font-family:"zzz","HYWenHei-55W","Microsoft YaHei","PingFang SC",sans-serif;
+  font-weight:400;
+  width:900px;
+  padding:22px 22px 16px;
+  color:#e8e8ec;
+  background:#0e1015 url("images/bg.png") center top / cover no-repeat;
+  position:relative;
+  overflow:hidden;
+  display:inline-block;
+  text-rendering:optimizeLegibility;
+}
+body::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg,rgba(14,16,21,.26),rgba(14,16,21,.36));
+  pointer-events:none; z-index:0;
+}
+.wrap { position:relative; z-index:1 }
+.head { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid rgba(255,210,74,.35); padding-bottom:10px; margin-bottom:16px }
+.head h1 { font-size:30px; color:#ffd24a; font-weight:400; letter-spacing:1px }
+.head .meta { font-size:11px; color:#8a8f9c }
+.box { background:rgba(24,27,34,.55); border:1px solid rgba(255,210,74,.22); margin-bottom:10px; overflow:hidden }
+.bh { font-size:13px; color:#ffd24a; padding:7px 11px; border-bottom:1px solid rgba(255,210,74,.2); background:rgba(255,210,74,.08); letter-spacing:1px }
+.bb { padding:10px 11px }
+
+/* 角色条：立绘只裁底部，上/左/右可超框 */
+.pbar { position:relative; height:136px; background:linear-gradient(135deg,rgba(255,210,74,.15),rgba(24,27,34,.55)); border:1px solid rgba(255,210,74,.45); margin:36px 0 10px; overflow:visible }
+.pbar::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(90deg,transparent 25%,rgba(14,16,21,.72) 48%,rgba(14,16,21,.88) 100%) }
+.pbar .art { position:absolute; left:0; top:0; bottom:0; width:160px; z-index:1; pointer-events:none; clip-path:inset(-200px -260px 0 -200px) }
+.pbar .art img { height:128%; width:auto; max-width:none; position:absolute; bottom:0; left:50%; transform:translateX(-50%) }
+.pbar .info { margin-left:160px; padding:10px 14px 10px 10px; position:relative; z-index:3 }
+.pbar .nm { font-size:22px; color:#ffd24a; margin-bottom:4px }
+.pbar .sub { font-size:10px; color:#8a8f9c; margin-bottom:8px }
+.pg { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:11px }
+.pg .pl { color:#8a8f9c; flex:none; width:52px }
+.pg .ps { color:#ffd24a }
+
+.key { color:#ffd24a }
+.hl { font-weight:400 }
+.skill { padding:6px 0; border-bottom:1px solid rgba(255,255,255,.06) }
+.skill:last-child { border-bottom:none }
+.skill .t { color:#ffd24a; font-size:12px; margin-bottom:3px }
+.skill .d { color:#c9cdd6; font-size:10px; line-height:1.75 }
+.growth { font-size:10px; color:#8a8f9c; margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,.06) }
+.growth b { color:#ffd24a; font-weight:400 }
+
+.mgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.mcard { background:rgba(24,27,34,.55); border:1px solid rgba(255,210,74,.22); padding:10px 11px }
+.mhead { display:flex; align-items:baseline; gap:8px; border-bottom:1px solid rgba(255,210,74,.2); padding-bottom:6px; margin-bottom:7px }
+.mhead .no { font-size:20px; color:#ffd24a; line-height:1 }
+.mhead .nm { font-size:13px; color:#e8e8ec }
+.mdesc { font-size:10px; color:#c9cdd6; line-height:1.75 }
+.mstory { font-size:10px; color:#8a8f9c; line-height:1.65; margin-top:8px; padding-top:6px; padding-left:8px; border-left:2px solid rgba(255,210,74,.35) }
+.foot { text-align:center; font-size:10px; color:#8a8f9c; margin-top:12px; line-height:1.8 }
+.foot b { color:#ffd24a; font-weight:400 }

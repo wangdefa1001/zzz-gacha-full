@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{@zzzStyle}}">
+  <link rel="stylesheet" href="{{@talentStyle}}">
+  <title>{{name}} · 技能与倍率</title>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>{{name}} · 技能与倍率</h1><span class="meta">{{metaLine}} · Nanoka</span></div>
+  <div class="pbar">
+    {{if artUrl}}<div class="art"><img src="{{@artUrl}}" alt=""></div>{{/if}}
+    <div class="info">
+      <div class="nm">{{name}}</div>
+      {{each prioGroups g}}
+      <div class="pg"><span class="pl">{{g.label}}</span><span class="ps">{{g.text}}</span></div>
+      {{/each}}
+    </div>
+  </div>
+
+  {{each groups g}}
+  <div class="box"><div class="bh">{{g.label}}</div><div class="bb">
+    {{each g.items it}}
+    <div class="skill"><div class="t">{{it.name}}</div><div class="d">{{@it.desc}}</div></div>
+    {{/each}}
+  </div></div>
+  {{/each}}
+
+  {{if passive}}
+  <div class="box"><div class="bh">核心被动 · {{passive.name}}</div><div class="bb">
+    <div class="skill"><div class="d">{{@passive.desc}}</div></div>
+    {{if passive.growth}}<div class="growth"><b>{{passive.growth}}</b></div>{{/if}}
+    {{if passive.extraName}}
+    <div class="skill" style="margin-top:8px"><div class="t">{{passive.extraName}}</div><div class="d">{{@passive.extraDesc}}</div></div>
+    {{/if}}
+  </div></div>
+  {{/if}}
+
+  <div class="foot">推荐资料来源：Nanoka · 仅供参考<br>输入 <b>%{{shortName}}图鉴</b> 查看图鉴；<b>%{{shortName}}命座</b> 查看影画<br>Created by zzz-gacha-full &amp; Designed by Rozaki Arina</div>
+</div>
+</body>
+</html>
