@@ -60,6 +60,16 @@ export function supportGuoba() {
           required: true,
           componentProps: { min: 1, max: 15, placeholder: '请输入数字' },
         },
+        {
+          component: 'SOFT_GROUP_BEGIN',
+          label: '代理人图鉴（ZZZ 未覆盖）',
+        },
+        {
+          field: 'guide.enable',
+          label: '启用代理人图鉴',
+          bottomHelpMessage: '开启后可用 %艾莲图鉴 / %图鉴 艾莲 查看一图流角色资料（属性、介绍、音擎、驱动盘、材料、技能、影画）。数据首次加载后缓存到本地 data/nanoka。',
+          component: 'Switch',
+        },
       ],
       // 锅巴读取：返回嵌套对象，与 schema field 的点分路径对应
       getConfigData() {

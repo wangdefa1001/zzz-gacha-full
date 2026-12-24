@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{@zzzStyle}}">
+  <link rel="stylesheet" href="{{@guideStyle}}">
+  <title>{{name}} · 代理人图鉴</title>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>{{name}}</h1><span class="meta">代理人图鉴 · Nanoka</span></div>
+  <div class="cols">
+    <div class="col">
+      <div class="hero">
+        {{if artUrl}}<div class="art"><img src="{{@artUrl}}" alt=""></div>{{/if}}
+        <div class="info">
+          <div class="igroup">
+            {{each infoRows r}}
+            <div class="kv"><span class="k">{{r[0]}}</span><span class="v">{{r[1]}}</span></div>
+            {{/each}}
+          </div>
+          <div class="gsep">基础属性（1级）</div>
+          <div class="igroup">
+            {{each baseRows r}}
+            <div class="kv"><span class="k">{{r[0]}}</span><span class="v">{{r[1]}}</span></div>
+            {{/each}}
+          </div>
+          <div class="gsep">进阶属性（初始）</div>
+          <div class="igroup">
+            {{each extraRows r}}
+            <div class="kv"><span class="k">{{r[0]}}</span><span class="v">{{r[1]}}</span></div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+
+      {{if skins.length}}
+      <div class="box"><div class="bh">角色装束 · {{skins.length}} 套</div><div class="bb"><div class="row">
+        {{each skins s}}
+        <div class="hcard"><img src="{{@s.url}}" alt=""><span>{{s.name}}</span></div>
+        {{/each}}
+      </div></div></div>
+      {{/if}}
+
+      {{if intro.length}}
+      <div class="box"><div class="bh">角色介绍</div><div class="bb intro">
+        {{each intro p}}
+        <p class="{{if p.think}}think{{/if}}">{{p.text}}</p>
+        {{/each}}
+      </div></div>
+      {{/if}}
+
+      {{if weapon}}
+      <div class="box"><div class="bh">常用音擎</div><div class="bb">
+        <div class="wcard">
+          <span class="ic">{{if weapon.url}}<img src="{{@weapon.url}}" alt="">{{/if}}</span>
+          <span class="txt"><span class="nm">{{weapon.name}}</span><span class="ef">基础攻击 {{weapon.atk}} · 副词条 {{weapon.sub}}</span></span>
+          <span class="pct">{{weapon.rank}}</span>
+        </div>
+      </div></div>
+      {{/if}}
+
+      {{if combos.length}}
+      <div class="box"><div class="bh">常用驱动盘（推荐组合）</div><div class="bb"><div class="row">
+        {{each combos c}}
+        <div class="ccard">
+          <span class="tag">{{c.tag}}</span>
+          <div class="cic">{{each c.suits s}}<img src="{{@s.url}}" alt="">{{/each}}</div>
+          <div class="cnm">{{each c.suits s}}<span class="cn">{{s.name}} <b>{{s.pieces}}</b></span>{{/each}}</div>
+        </div>
+        {{/each}}
+      </div></div></div>
+      {{/if}}
+
+      {{if slotRows.length}}
+      <div class="box"><div class="bh">推荐驱动盘词条</div><div class="bb">
+        {{each slotRows s}}
+        <div class="slot"><span class="no">{{s.no}}</span><span class="p">{{if s.url}}<img src="{{@s.url}}" alt="">{{/if}}{{s.name}}</span></div>
+        {{/each}}
+        {{if subProps.length}}
+        <div class="sub" style="margin-top:6px"><b>副词条优先：</b>{{subProps.join(' / ')}}</div>
+        {{/if}}
+      </div></div>
+      {{/if}}
+
+      <div class="box"><div class="bh">突破材料</div><div class="bb">
+        <div class="mat-note">丁尼 <b>{{lvCoin}}</b></div>
+        <div class="mat-grid">
+          {{each lvMats m}}
+          <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><img class="mi" src="{{@m.url}}" alt=""></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
+          {{/each}}
+        </div>
+      </div></div>
+
+      <div class="box"><div class="bh">技能材料</div><div class="bb">
+        <div class="mat-note">丁尼 <b>{{skCoin}}</b></div>
+        <div class="mat-grid">
+          {{each skMats m}}
+          <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><img class="mi" src="{{@m.url}}" alt=""></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
+          {{/each}}
+        </div>
+      </div></div>
+    </div>
+
+    <div class="col">
+      {{if prioGroups.length}}
+      <div class="box"><div class="bh">技能升级优先级</div><div class="bb">
+        {{each prioGroups g}}
+        <div class="pg">
+          <span class="pl">{{g.label}}</span>
+          <span class="ps">{{each g.skills s}}{{if $index > 0}}<span class="arrow">&gt;</span>{{/if}}<span class="pi">{{if s.url}}<img src="{{@s.url}}" alt="">{{/if}}{{s.name}}</span>{{/each}}</span>
+        </div>
+        {{/each}}
+      </div></div>
+      {{/if}}
+
+      {{if moves.length}}
+      <div class="box"><div class="bh">招式列表</div><div class="bb">
+        {{each moves m}}
+        <div class="skill"><div class="t">{{m.name}}</div><div class="d">{{m.keys}}</div></div>
+        {{/each}}
+      </div></div>
+      {{/if}}
+
+      {{if talents.length}}
+      <div class="box"><div class="bh">意象影画（1-6）</div><div class="bb">
+        {{each talents t}}
+        <div class="talent"><div class="t">{{t.no}}影 · {{t.name}}</div><div class="d">{{t.desc}}</div></div>
+        {{/each}}
+      </div></div>
+      {{/if}}
+    </div>
+  </div>
+  <div class="foot">推荐资料来源：Nanoka · 仅供参考<br>输入 <b>%{{shortName}}天赋</b> 查看技能与倍率；<b>%{{shortName}}命座</b> 查看影画<br>Created by zzz-gacha-full &amp; Designed by Rozaki Arina</div>
+</div>
+</body>
+</html>

@@ -6,5 +6,8 @@
   "panelRank": {
     "enable": true,
     "maxDisplay": 15
+  },
+  "guide": {
+    "enable": true
   }
 }
