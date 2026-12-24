@@ -14,9 +14,7 @@
     {{if artUrl}}<div class="art"><img src="{{@artUrl}}" alt=""></div>{{/if}}
     <div class="info">
       <div class="nm">{{name}}</div>
-      {{each prioGroups g}}
-      <div class="pg"><span class="pl">{{g.label}}</span><span class="ps">{{g.text}}</span></div>
-      {{/each}}
+      {{if intro}}<div class="intro"><span class="il">角色介绍</span>{{@intro}}</div>{{/if}}
     </div>
   </div>
 

@@ -32,9 +32,8 @@ body::after {
 .pbar .info { margin-left:160px; padding:10px 14px 10px 10px; position:relative; z-index:3 }
 .pbar .nm { font-size:22px; color:#ffd24a; margin-bottom:4px }
 .pbar .sub { font-size:10px; color:#8a8f9c; margin-bottom:8px }
-.pg { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:11px }
-.pg .pl { color:#8a8f9c; flex:none; width:52px }
-.pg .ps { color:#ffd24a }
+.pbar .intro { font-size:10px; color:#c9cdd6; line-height:1.6; margin-top:6px; white-space:pre-line; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden }
+.pbar .intro .il { color:#8a8f9c; margin-right:6px }
 
 .key { color:#ffd24a }
 .hl { font-weight:400 }

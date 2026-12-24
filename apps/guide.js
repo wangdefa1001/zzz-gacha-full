@@ -12,7 +12,7 @@ function fileUrl(p) {
   try { return pathToFileURL(p).href } catch { return 'file://' + p }
 }
 
-const GUIDE_REG = /^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:图鉴\s*([\u4e00-\u9fa5A-Za-z0-9·]{1,12})|([\u4e00-\u9fa5A-Za-z0-9·]{1,12}?)(?:图鉴|资料|档案))$/
+const GUIDE_REG = /^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:图鉴\s*([\u4e00-\u9fa5A-Za-z0-9·&「」-]{1,14})|([\u4e00-\u9fa5A-Za-z0-9·&「」-]{1,14}?)\s*(?:图鉴|资料|档案))$/
 
 export class Guide extends plugin {
   constructor() {
