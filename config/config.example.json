@@ -8,6 +8,8 @@
     "maxDisplay": 15
   },
   "guide": {
-    "enable": true
+    "enable": true,
+    "autoUpdateAssets": true,
+    "assetProxy": "https://ghproxy.mihomo.me/"
   }
 }
