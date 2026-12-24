@@ -61,7 +61,7 @@ ZZZ 原插件的群排名只覆盖战斗玩法（深渊/危局/爬塔等），�
 | `%艾莲专武图鉴` / `%艾莲音擎图鉴` / `%艾莲专武` / `%专武 艾莲` | 按代理人查其专属音擎图鉴（角色名同样支持外号） |
 
 - 角色名支持常用别名与外号，例如 `%鲨鱼妹图鉴`、`%鲨鱼妹天赋`、`%星见雅命座`、`%鲨鱼妹专武图鉴`、`%11号图鉴` 均可触发。
-- 资料与图标来自 Nanoka 静态数据，按版本自动更新；首次查询自动联网拉取并缓存到 `plugins/zzz-gacha-full/data/nanoka/<版本>/` 与 `data/nanoka/ui/`（不入库），无需手动放置缓存。网络层 IPv4 优先，原生 fetch 连接超时时自动切 curl 兜底，并发受限并带重试。
+- 资料与图标来自 Nanoka 静态数据，打包成精简资源包放在本仓库 `assets` 分支（不进主代码树），经国内 ghproxy 加速一次下载一个 tar.gz 并解压到 `plugins/zzz-gacha-full/data/nanoka/`；插件启动后台自动同步，也可发 `%更新图鉴资源` 手动更新。之后查询全本地读盘，不连 Cloudflare、不需要手动放缓存，版本更新也无需改插件代码。
 - 所有图片内联为 data URI，不依赖渲染 base 路径；Boss 掉落材料图集按首帧裁切显示。
 - 常用音擎取专武（按 Nanoka 图标名 `Weapon_<S|A>_<角色ID>` 精确匹配），驱动盘组合按 Nanoka 的「4件套 + 2件套」口径展示。
 - 音擎图鉴与意象影画采用 640px 单列手机长图排版，角色图鉴与天赋页保持 900px 双栏。
@@ -112,6 +112,7 @@ apps/guide.js         %<角色名>图鉴 代理人图鉴指令
 apps/talent.js        %<角色名>天赋 / %<角色名>命座 指令
 lib/panelRank.js      练度群排名数据层（复用 ZZZ 面板缓存/群成员映射）
 lib/nanoka.js         Nanoka 静态数据与图标缓存层
+lib/nanokaAssets.js   图鉴资源包（assets 分支）国内加速同步层
 lib/guideView.js      代理人图鉴数据汇总（含 data URI 内联）
 lib/talentView.js     技能与倍率 / 意象影画数据汇总
 lib/config.js         插件自有配置读写（config/config.json）
