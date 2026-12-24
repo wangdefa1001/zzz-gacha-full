@@ -1,4 +1,4 @@
-// 音擎图鉴：%深海访客图鉴 / %图鉴 深海访客 / %艾莲专武图鉴 / %艾莲专武 / %专武 艾莲
+// 音擎图鉴：%深海访客音擎 / %艾莲专武图鉴 / %艾莲音擎图鉴 / %艾莲专武 / %专武 艾莲 / %音擎 艾莲
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import plugin from '../../../lib/plugins/plugin.js'
@@ -13,13 +13,13 @@ function fileUrl(p) {
   try { return pathToFileURL(p).href } catch { return 'file://' + p }
 }
 
-// 先于角色图鉴（priority 55）执行，捕获「专武 / 音擎」类与「音擎名 + 图鉴」类指令
+// 只捕获明确带「专武 / 音擎」的指令；纯「XX图鉴 / 图鉴 XX」交给角色图鉴处理，
+// 角色解析失败时再由 guide.js 兜底按音擎名查，避免每条角色图鉴都先触发一次 weapon.json 请求。
 const WEAPON_REG = new RegExp(
   '^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:' +
     `(?:专武|音擎)\\s*(?:图鉴)?\\s*(${CH})` +
-    `|(${CH}?)\\s*(?:专武|音擎)(?:图鉴)?` +
-    `|(${CH}?)\\s*(?:图鉴|音擎)` +
-    `|图鉴\\s*(${CH})` +
+    `|(${CH})\\s*(?:专武|音擎)(?:图鉴)?` +
+    `|图鉴\\s*(?:专武|音擎)\\s*(${CH})` +
   ')$'
 )
 
@@ -43,15 +43,16 @@ export class WeaponGuide extends plugin {
     const msg = (this.e.msg || '').trim()
     const m = msg.match(WEAPON_REG)
     if (!m) return false
-    const prefix = /^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(专武|音擎|图鉴)/.exec(msg)?.[1] || ''
-    const query = (m[1] || m[2] || m[3] || m[4] || '').replace(/(?:专武|音擎)$/, '').trim()
+    const query = (m[1] || m[2] || m[3] || '').replace(/(?:专武|音擎)$/, '').trim()
     if (!query) return false
-    const byChar = Boolean(m[2]) || prefix === '专武' || /专武|音擎/.test(query)
+    // 「专武」一定按角色专属音擎解析；「图鉴 专武 XX」同理
+    const byChar = /专武/.test(msg) || Boolean(m[3])
 
     let view
     try {
       view = await buildWeaponGuideView(query, byChar)
-      if (view.error && !byChar && prefix === '音擎') {
+      // 含「音擎」的歧义写法：先按音擎名查，没命中再按角色专属音擎查
+      if (view.error && !byChar) {
         const alt = await buildWeaponGuideView(query, true)
         if (!alt.error) view = alt
       }
