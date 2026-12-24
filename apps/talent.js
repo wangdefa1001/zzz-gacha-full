@@ -45,10 +45,11 @@ export class Talent extends plugin {
 
     const zzzStyle = fileUrl(ZZZ_STYLE)
     const talentStyle = fileUrl(path.join(SELF_RES, 'talent.css'))
-    const data = Object.assign({}, view, { zzzStyle, talentStyle })
+    const mindscapeStyle = fileUrl(path.join(SELF_RES, 'mindscape.css'))
+    const data = Object.assign({}, view, { zzzStyle, talentStyle, mindscapeStyle })
     try {
       await this.e.runtime.render('zzz-gacha-full', `resources/${tpl}`, data, {
-        beforeRender: ({ data }) => Object.assign({}, data, { zzzStyle, talentStyle }),
+        beforeRender: ({ data }) => Object.assign({}, data, { zzzStyle, talentStyle, mindscapeStyle }),
       })
     } catch (e) {
       await this.reply(`渲染失败：${e.message || e}`)

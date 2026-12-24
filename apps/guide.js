@@ -34,7 +34,7 @@ export class Guide extends plugin {
     const m = (this.e.msg || '').match(GUIDE_REG)
     if (!m) return false
     const charName = m[1] || m[2]
-    if (!charName) return false
+    if (!charName || /专武|音擎/.test(charName)) return false
 
     let view
     try {

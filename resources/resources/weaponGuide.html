@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{@zzzStyle}}">
+  <link rel="stylesheet" href="{{@guideStyle}}">
+  <link rel="stylesheet" href="{{@weaponStyle}}">
+  <title>{{name}} · 音擎图鉴</title>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>{{name}}</h1><span class="meta">音擎图鉴 · Nanoka</span></div>
+  <div class="whero">
+    {{if artUrl}}<div class="wimg"><img src="{{@artUrl}}" alt=""></div>{{/if}}
+    <div class="winfo">
+      <div class="wnm">{{name}}</div>
+      <div class="wbadges"><span class="wrank">{{rankLabel}}</span>{{if typeLabel}}<span class="wtype">{{typeLabel}}</span>{{/if}}</div>
+      {{if ownerName}}<div class="wowner">专属代理人：<b>{{ownerName}}</b></div>{{/if}}
+      {{if brief}}<div class="wbrief">{{brief}}</div>{{/if}}
+    </div>
+  </div>
+
+  <div class="box"><div class="bh">基础属性</div><div class="bb"><div class="igroup">
+    <div class="kv"><span class="k">基础攻击力</span><span class="v">{{baseAtk}} → {{maxAtk}}</span></div>
+    {{if typeLabel}}<div class="kv"><span class="k">音擎类型</span><span class="v">{{typeLabel}}</span></div>{{/if}}
+    {{if ownerName}}<div class="kv"><span class="k">专属代理人</span><span class="v">{{ownerName}}</span></div>{{/if}}
+  </div></div></div>
+
+  {{if randStages.length}}
+  <div class="box"><div class="bh">副词条 · 晋升数值{{if randName}}（{{randName}}）{{/if}}</div><div class="bb">
+    {{each randStages r}}
+    <div class="rr"><span class="rk">{{r.lv}} 级</span><span class="rv">{{r.val}}</span></div>
+    {{/each}}
+  </div></div>
+  {{/if}}
+
+  {{if effectDesc}}
+  <div class="box"><div class="bh">音擎效果{{if skillName}} · {{skillName}}{{/if}}</div><div class="bb">
+    <div class="rsub">
+      <span class="k">R1 / R2 / R3 / R4 / R5</span>
+      <span class="v wskill">{{@effectDesc}}</span>
+    </div>
+  </div></div>
+  {{/if}}
+
+  <div class="box"><div class="bh">突破材料</div><div class="bb">
+    {{each matStages st}}
+    <div class="ms">
+      <div class="msh">{{st.level}} 级突破</div>
+      <div class="msrow"><span class="mcoin">丁尼 <b>{{st.coin}}</b></span>
+        {{each st.items m}}
+        <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><img class="mi" src="{{@m.url}}" alt=""></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
+        {{/each}}
+      </div>
+    </div>
+    {{/each}}
+  </div></div>
+
+  {{if story.length}}
+  <div class="box"><div class="bh">音擎故事</div><div class="bb intro">
+    {{each story p}}<p>{{p}}</p>{{/each}}
+  </div></div>
+  {{/if}}
+
+  <div class="foot">推荐资料来源：Nanoka · 仅供参考<br>输入 <b>%{{shortName}}图鉴</b> 查看代理人图鉴；<b>%{{shortName}}天赋</b> 查看技能与倍率<br>Created by zzz-gacha-full &amp; Designed by Rozaki Arina</div>
+</div>
+</body>
+</html>

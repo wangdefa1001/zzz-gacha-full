@@ -1,0 +1,21 @@
+/* 意象影画：手机长图（640px 单列，放大字号），在 talent.css 基础上覆盖 */
+body { width:640px; padding:16px 16px 14px }
+.head { padding-bottom:8px; margin-bottom:12px }
+.head h1 { font-size:26px }
+.head .meta { font-size:12px }
+
+.pbar { height:190px; margin:26px 0 12px }
+.pbar .art { width:210px; clip-path:inset(-200px -260px 0 -200px) }
+.pbar .info { margin-left:210px; padding:14px 14px 12px 10px }
+.pbar .nm { font-size:26px; margin-bottom:8px }
+.pbar .intro { font-size:14px; line-height:1.75; -webkit-line-clamp:4 }
+.pbar .intro .il { font-size:12px }
+
+.mgrid { display:block }
+.mcard { padding:12px 14px; margin-bottom:10px }
+.mhead { gap:10px; padding-bottom:8px; margin-bottom:8px }
+.mhead .no { font-size:26px }
+.mhead .nm { font-size:17px }
+.mdesc { font-size:14px; line-height:1.8 }
+.mstory { font-size:13px; line-height:1.75; margin-top:10px; padding-top:8px; padding-left:10px }
+.foot { font-size:12px; margin-top:14px; line-height:1.9 }

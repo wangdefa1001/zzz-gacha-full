@@ -1,0 +1,43 @@
+/* 音擎图鉴：手机长图（640px 单列，放大字号），在 guide.css 基础上覆盖 */
+body { width:640px; padding:16px 16px 14px }
+.head { padding-bottom:8px; margin-bottom:12px }
+.head h1 { font-size:26px }
+.head .meta { font-size:12px }
+.box { margin-bottom:10px }
+.bh { font-size:16px; padding:8px 12px }
+.bb { padding:11px 12px }
+
+.whero { position:relative; height:230px; background:linear-gradient(135deg,rgba(255,210,74,.15),rgba(24,27,34,.55)); border:1px solid rgba(255,210,74,.45); margin:0 0 10px; display:flex; align-items:center; overflow:hidden }
+.whero::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(90deg,transparent 25%,rgba(14,16,21,.72) 48%,rgba(14,16,21,.88) 100%) }
+.whero .wimg { width:220px; height:100%; display:flex; align-items:center; justify-content:center; position:relative; z-index:1; flex:none }
+.whero .wimg img { width:190px; height:190px; object-fit:contain; filter:drop-shadow(0 0 14px rgba(255,210,74,.25)) }
+.whero .winfo { margin-left:220px; flex:1; position:relative; z-index:3; padding-right:14px }
+.whero .wnm { font-size:28px; color:#ffd24a; letter-spacing:1px }
+.wbadges { display:flex; gap:8px; margin:8px 0 }
+.wrank { font-size:13px; color:#0e1015; background:#ffd24a; padding:3px 9px }
+.wtype { font-size:13px; color:#ffd24a; border:1px solid rgba(255,210,74,.45); padding:3px 9px }
+.wowner { font-size:13px; color:#c9cdd6; margin-bottom:8px }
+.wowner b { color:#ffd24a; font-weight:400 }
+.wbrief { font-size:12px; color:#8a8f9c; line-height:1.65 }
+
+.igroup .kv { font-size:14px; padding:5px 0 }
+.rsub { display:flex; flex-direction:column; gap:6px }
+.rsub .k { font-size:12px; color:#8a8f9c }
+.rsub .v { font-size:14px; color:#ffd24a; line-height:1.8 }
+.rsub .v.wskill { font-size:14px; color:#c9cdd6; line-height:1.85 }
+.rr { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(255,255,255,.06); font-size:14px }
+.rr:last-child { border-bottom:none }
+.rr .rk { color:#8a8f9c }
+.rr .rv { color:#ffd24a }
+
+.ms { padding:7px 0; border-bottom:1px solid rgba(255,255,255,.06) }
+.ms:last-child { border-bottom:none }
+.msh { font-size:14px; color:#ffd24a; margin-bottom:5px }
+.msrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:13px; color:#c9cdd6 }
+.mcoin b { color:#ffd24a; font-weight:400 }
+.mc { font-size:13px; gap:5px }
+.mi, .mi-box, .mi-ph { width:26px; height:26px }
+.mi-box.boss img { width:341px; height:341px }
+.intro p { font-size:13px; line-height:1.8; margin-bottom:8px }
+.foot { font-size:12px; margin-top:14px; line-height:1.9 }
+.hl { font-weight:400 }

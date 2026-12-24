@@ -17,5 +17,5 @@ for (let i = 0; i < appFiles.length; i++) {
 }
 
 logger.info('------------------------')
-logger.info('zzz-gacha-full 已加载（%抽卡补全 / 主人级 %全部抽卡补全 / %菲林→菲林账本·收入统计 / %<角色名>图鉴·天赋·命座）')
+logger.info('zzz-gacha-full 已加载（%抽卡补全 / 主人级 %全部抽卡补全 / %菲林→菲林账本·收入统计 / %<角色名>图鉴·天赋·命座 / %<音擎名|角色名专武>图鉴）')
 export { apps }
