@@ -1,55 +1,44 @@
 name: Update Nanoka Guide Assets
-
 on:
   schedule:
-    # 每 6 小时检查一次 Nanoka 版本，有新版本才重新打资源包
     - cron: '17 */6 * * *'
   workflow_dispatch:
-
 permissions:
   contents: write
-
 concurrency:
   group: nanoka-assets
   cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main (build script)
-        uses: actions/checkout@v4
-
-      - name: Checkout assets branch
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          path: main-src
+      - uses: actions/checkout@v4
         with:
           ref: assets
           path: assets-out
-
       - name: Install Pillow
-        run: python -m pip install -q pillow
-
-      - name: Build if Nanoka version changed
-        id: build
+        run: python -m pip install -q 'Pillow>=10.0'
+      - name: Build flat guide assets if source changed
+        shell: bash
         run: |
-          CUR=$(python -c "import json,os; print(json.load(open('assets-out/version.json')).get('version','') if os.path.exists('assets-out/version.json') else '')")
-          echo "current=$CUR"
-          OUT=$(python scripts/build-nanoka-assets.py --current-version "$CUR" --out dist)
-          echo "$OUT"
-          echo "$OUT" >> "$GITHUB_OUTPUT"
-
-      - name: Publish to assets branch
-        if: steps.build.outputs.changed == 'true'
+          set -euo pipefail
+          CUR=$(python -c "import json, os; p='assets-out/manifest.json'; d=json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}; print(d.get('sourceVersion','') if d.get('schema') == 2 else '')")
+          echo "current source=$CUR"
+          python main-src/scripts/build-nanoka-assets.py --current-version "$CUR" --out dist | tee build-report.txt
+          cat build-report.txt
+      - name: Publish flat assets folder
+        shell: bash
         run: |
-          cp dist/version.json assets-out/version.json
-          cp dist/nanoka-*.tar.gz assets-out/
+          set -euo pipefail
+          if [ ! -d dist ]; then echo 'Source unchanged; nothing to publish'; exit 0; fi
+          rsync -a --delete --exclude .git dist/ assets-out/
           cd assets-out
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add version.json nanoka-*.tar.gz
-          if git diff --cached --quiet; then
-            echo 'Nothing to commit'
-            exit 0
-          fi
-          git commit -m "chore: update nanoka assets to ${{ steps.build.outputs.version }}"
+          git add -A
+          if git diff --cached --quiet; then echo 'Nothing changed'; exit 0; fi
+          git commit -m 'chore: sync nanoka guide assets'
           git push origin HEAD:assets

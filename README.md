@@ -6,6 +6,25 @@ TRSS-Yunzai（云崽）《绝区零》增强插件：**全量抽卡记录补全*
 >
 > 已适配 **锅巴面板**：可在面板「插件配置 → 绝区零插件扩展」里用开关控制是否劫持 ZZZ 月报指令，无需重启、即时生效。
 
+## 安装
+
+1. 把本仓库克隆/放入 Yunzai 的 `plugins/` 目录：
+   ```bash
+   cd Yunzai/plugins
+   git clone https://github.com/wangdefa1001/zzz-gacha-full.git
+   ```
+2. 依赖：需已安装 **ZZZ-Plugin**（提供抽卡数据与渲染）与 **genshin** 插件、**miao-plugin** 资源。
+3. 如缺依赖，在 Yunzai 根目录执行 `pnpm i`。
+4. 重启 bot。
+
+## 更新
+
+```bash
+cd Yunzai/plugins/zzz-gacha-full
+git pull
+```
+然后重启 bot。
+
 ## 功能
 
 ### 1. 抽卡记录全量补全
@@ -61,8 +80,8 @@ ZZZ 原插件的群排名只覆盖战斗玩法（深渊/危局/爬塔等），�
 | `%艾莲专武图鉴` / `%艾莲音擎图鉴` / `%艾莲专武` / `%专武 艾莲` | 按代理人查其专属音擎图鉴（角色名同样支持外号） |
 
 - 角色名支持常用别名与外号，例如 `%鲨鱼妹图鉴`、`%鲨鱼妹天赋`、`%星见雅命座`、`%鲨鱼妹专武图鉴`、`%11号图鉴` 均可触发。
-- 资料与图标来自 Nanoka 静态数据，打包成精简资源包放在本仓库 `assets` 分支（不进主代码树），经国内代理加速一次下载一个 tar.gz 并解压到 `plugins/zzz-gacha-full/data/nanoka/`；之后查询全本地读盘，不连 Cloudflare、不需要手动放缓存，版本更新也无需改插件代码。
-- **新角色自动更新**：GitHub Actions 每 6 小时检查 Nanoka `manifest.json` 的 `zzz.latest`，版本变化时自动构建并推送新资源包到 `assets` 分支；机器人启动后与查询新角色时自动检查并下载新版（约 13MB，国内代理约 7~10 秒）。即使本地别名表还没收录新角色，也会从资源包 `zh/character/*.json` 直接匹配中文名。
+- 资料与图标来自 Nanoka 静态数据，放在本仓库 `assets` 分支的**普通目录**（不进主代码树）：根下是 `manifest.json`、`character.json` / `weapon.json` / `equipment.json`、`zh/`、`ui/`、`presentation/`，没有 tar 包、没有版本目录也没有 `version.json`。可在 GitHub 上直接浏览、单独替换某个文件；客户端经国内代理取 `manifest.json`，再按其中每个文件的 `size`+`sha256` 只下载新增或变化的文件到 `plugins/zzz-gacha-full/data/nanoka/.store/<revision>/`。之后查询全本地读盘，不连 Cloudflare、不需要手动放缓存。
+- **新角色自动更新**：GitHub Actions 每 6 小时检查 Nanoka `manifest.json` 的 `zzz.latest`（仅作构建触发源/溯源，不进文件名、路径或快照名），自动把结果同步到 `assets` 分支的同一套普通目录；Git 只提交新增/变化文件。机器人启动后与查询新角色时自动检查资源 `revision`，只下载新增或变化文件。即使本地别名表还没收录新角色，也会从 `zh/character/*.json` 直接匹配中文名。
 - 下载代理可在**锅巴面板**修改（见第 5 节），支持多个代理逗号/换行分隔，失败自动回退 GitHub 直连；也可发 `%更新图鉴资源` 立即按新代理同步。
 - 所有图片内联为 data URI，不依赖渲染 base 路径；Boss 掉落材料图集按首帧裁切显示。
 - 常用音擎取专武（按 Nanoka 图标名 `Weapon_<S|A>_<角色ID>` 精确匹配），驱动盘组合按 Nanoka 的「4件套 + 2件套」口径展示。
@@ -71,13 +90,13 @@ ZZZ 原插件的群排名只覆盖战斗玩法（深渊/危局/爬塔等），�
 
 #### 图鉴资源更新与自检
 
-- 每个资源包安装到 `data/nanoka/.store/<版本>-<校验前缀>/`，`data/nanoka/.current` 指向当前快照；旧版 `data/nanoka/<版本>/` 布局可以只读使用，不需要清缓存或重下。新包额外校验 `manifest.json`：清单中列出的基础 JSON、本地化 JSON、图标与缩略预览图必须齐全且非空，含 sha256 的元数据还要通过 tar.gz 的摘要和大小校验。
-- 下载、解压、校验都在后台临时目录完成，通过后才原子切换索引；失败保留旧快照并按退避时间重试。图鉴渲染会固定开始时的快照，更新不会把同一次出图拆成两个版本。
-- 资源已就绪时查询只读本地并去重内联图片；首次缺资源最多等 1 秒给后台准备，仍未完成会提示稍后重试。`%更新图鉴资源` 可强制刷新，默认的 `guide.autoUpdateAssets` 开关仍控制自动检查。
-- 构建器会为角色头像、音擎图与元素图标生成 `presentation/` 预览缩略图（只等比缩小，不放大也不加透明留白）；同名图标重复引用只编码一份。旧的 `assets` 包没有 `manifest.json` 仍可读取；下一次发布新格式后，即使版本号未变也会检测并后台升级。
+- `assets` 分支是普通文件夹：`manifest.json` 的 `files` 记录每个列的相对路径的 `size`+`sha256`，`revision` 是这些条目按排序计算的内容摘要。它不是游戏版本号——资源内容不变，`revision` 就不变；只加一两个新角色时只有相关文件改变。
+- 本地快照在 `data/nanoka/.store/<revision>/`，`data/nanoka/.current` 指向当前 `revision`。同步时逐个文件对比：覆盖的 `sha256` 相同就从旧快照 hard-link 复用，缺失/变化才下载；全部文件的 `size` 和 `sha256` 都通过后才把 staging 原子改名为新快照并切 `.current`。中途失败会清 staging、保留旧快照并按退避重试；渲染固定开始时的 `revision`，不会拆开同一次出图。旧版 `data/nanoka/<版本>/` 布局和上一版 schema 1 快照可以只读兼容，首次新同步能复用其中内容相同的文件。
+- 资源就绪时查询只读本地并去重内联图片；首次缺资源最多等 1 秒给后台准备，仍未完成会提示稍后重试。`%更新图鉴资源` 会重新检查 `manifest.json`，默认的 `guide.autoUpdateAssets` 开关控制自动检查。
+- 构建器会为角色头像、音擎图与元素图标生成 `presentation/` 预览缩略图（只等比缩小，不放大也不加透明留白）；同名图标重复引用只编码一份。`scripts/build-nanoka-assets.py` 输出平铺目录与 schema 2 manifest，不再写 tar 或 `version.json`；workflow 用 rsync 写回 `assets` 的同一套目录，文件没变就不提交。`sourceVersion` 只供构建器跳过无变化的抓取，不参与资源标识。
 - 四个图鉴出图向 Runtime 的截图参数传 `quality:82`（见 `lib/renderOptions.js`），保持原尺寸、布局与默认格式；本插件旧配置/渲染器默认质量 90 的部署会得到更小的文件。若使用了会在 `imgType:'png'` 时忽略 quality 的渲染器，输出仍为原样；别的动作不使用此参数。
 - 上游 Nanoka 文本含 `{LAYOUT_CONSOLECONTROLLER#…}{LAYOUT_FALLBACK#摇杆}`，三个文本清洗入口保留可读的「摇杆」并移除内部标记。
-- 出图排查可搜日志 `[zzz-gacha-full][perf]`：`guide_query` 记录视图构建 `buildMs`（含该次视图数据解析与组装）、真正截图调用区间 `renderMs`（含模板写入、截图与消息出口等待）和从处理入口到结束的 `totalMs`，三者不是互斥分段，不改用它们推算网络下载耗时。另记录唯一内嵌图片数、CSS 图片字节、缺失图标数和资源版本；`asset_sync` 记录后台结果的耗时、版本和错误代码，`guide_dispatch` 记录未出图的分发路径。不记录用户消息、令牌或图片数据。
+- 出图排查可搜日志 `[zzz-gacha-full][perf]`：`guide_query` 记录视图构建 `buildMs`（含该次视图数据解析与组装）、真正截图调用区间 `renderMs`（含模板写入、截图与消息出口等待）和从处理入口到结束的 `totalMs`，三者不是互斥分段，不改用它们推算网络下载耗时。另记录唯一内嵌图片数、CSS 图片字节、缺失图标数和资源摘要 `assetRevision`；`asset_sync` 记录后台结果的耗时、revision、下载/复用数与错误代码，`guide_dispatch` 记录未出图的分发路径。不记录用户消息、令牌或图片数据。
 - 图鉴视图与下载同步的行为测试在 `test/`，只使用自造的合成图鉴，不访问真实 Nanoka 数据。在插件根目录运行 `node test/run-tests.mjs`；它使用进程内测试并隔离临时数据目录，不需要 `npm install`。
 
 ### 5. 锅巴面板配置
@@ -91,8 +110,8 @@ ZZZ 原插件的群排名只覆盖战斗玩法（深渊/危局/爬塔等），�
 | 启用练度群排名 | 开 | 关掉后 `%<角色名>排名` 不再响应 |
 | 每页显示人数 | 15 | 群排名每页显示 1~15 人 |
 | 启用代理人图鉴 | 开 | 关掉后 `%<角色名>图鉴` / `%<角色名>天赋` / `%<角色名>命座` / `%<角色名>专武图鉴` 不再响应 |
-| 自动更新图鉴资源 | 开 | 启动后、查询新角色时自动检查 `assets` 分支新版本并下载；关掉后仅 `%更新图鉴资源` 手动更新 |
-| 资源包下载代理 | `https://ghproxy.mihomo.me/` | 可填多个代理，逗号或换行分隔，按顺序尝试，失败回退 GitHub 直连；留空则直连 |
+| 自动更新图鉴资源 | 开 | 启动后、查询新角色时自动检查 `assets` 分支的 `manifest.json` 并只取新增/变化文件；关掉后仅 `%更新图鉴资源` 手动更新 |
+| 图鉴资源下载代理 | `https://ghproxy.mihomo.me/` | 可填多个代理，逗号或换行分隔，按顺序尝试，失败回退 GitHub 直连；留空则直连 |
 
 也可手动编辑 `config/config.json`（格式见 `config/config.example.json`）；该文件不纳入 git，更新插件不会被覆盖。
 
@@ -127,9 +146,9 @@ apps/guide.js         %<角色名>图鉴 代理人图鉴指令
 apps/talent.js        %<角色名>天赋 / %<角色名>命座 指令
 lib/panelRank.js      练度群排名数据层（复用 ZZZ 面板缓存/群成员映射）
 lib/nanoka.js         Nanoka 静态数据与图标缓存层
-lib/nanokaAssets.js   图鉴资源包（assets 分支）代理可配同步层
-scripts/build-nanoka-assets.py  按 Nanoka 版本自动构建资源包
-.github/workflows/nanoka-assets.yml  定时检测新版本并推送 assets 分支
+lib/nanokaAssets.js   图鉴资源目录（assets 分支）代理可配的增量同步层
+scripts/build-nanoka-assets.py  按 Nanoka 上游数据构建平铺目录 + manifest
+.github/workflows/nanoka-assets.yml  定时同步普通资源目录到 assets 分支
 lib/guideView.js      代理人图鉴数据汇总（含 data URI 内联）
 lib/talentView.js     技能与倍率 / 意象影画数据汇总
 lib/config.js         插件自有配置读写（config/config.json）

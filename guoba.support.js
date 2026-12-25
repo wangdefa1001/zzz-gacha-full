@@ -67,23 +67,23 @@ export function supportGuoba() {
         {
           field: 'guide.enable',
           label: '启用代理人图鉴',
-          bottomHelpMessage: '开启后可用 %艾莲图鉴 / %艾莲天赋 / %艾莲命座 / %艾莲专武图鉴 查看一图流角色资料、技能与倍率、意象影画、音擎图鉴。资源包放在本地 data/nanoka。',
+          bottomHelpMessage: '开启后可用 %艾莲图鉴 / %艾莲天赋 / %艾莲命座 / %艾莲专武图鉴 查看一图流角色资料、技能与倍率、意象影画、音擎图鉴。图鉴资源放在本地 data/nanoka。',
           component: 'Switch',
         },
         {
           component: 'SOFT_GROUP_BEGIN',
-          label: '图鉴资源包（自动更新 / 代理）',
+          label: '图鉴资源（自动更新 / 代理）',
         },
         {
           field: 'guide.autoUpdateAssets',
           label: '自动更新图鉴资源',
-          bottomHelpMessage: '开启后，机器人启动后与查询新角色时会自动检查 assets 分支版本；游戏出新版本、新角色后自动下载新资源包（约 13MB，国内代理约 7~10 秒），无需手动放缓存或改插件。关闭后仅 %更新图鉴资源 手动更新。',
+          bottomHelpMessage: '开启后，机器人启动后与查询新角色时会自动检查 assets 分支的 manifest.json，只下载新增或变化的文件，无需手动放缓存或改插件。关闭后仅 %更新图鉴资源 手动更新。',
           component: 'Switch',
         },
         {
           field: 'guide.assetProxy',
-          label: '资源包下载代理',
-          bottomHelpMessage: '图鉴资源包 GitHub 下载的代理前缀，默认 https://ghproxy.mihomo.me/。支持填多个代理，用英文逗号或换行分隔，按顺序尝试，失败自动回退 GitHub 直连；留空则直接走 GitHub。改完发 %更新图鉴资源 立即生效。',
+          label: '图鉴资源下载代理',
+          bottomHelpMessage: '图鉴资源 GitHub 下载的代理前缀，默认 https://ghproxy.mihomo.me/。支持填多个代理，用英文逗号或换行分隔，按顺序尝试，失败自动回退 GitHub 直连；留空则直接走 GitHub。改完发 %更新图鉴资源 立即生效。',
           component: 'Input',
           componentProps: { placeholder: 'https://ghproxy.mihomo.me/' },
         },

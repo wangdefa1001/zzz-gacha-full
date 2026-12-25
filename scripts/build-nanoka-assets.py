@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""按 Nanoka manifest 的最新版本构建图鉴资源包（assets 分支用）。
+"""按 Nanoka manifest 的最新版本构建图鉴普通目录与 schema 2 manifest（assets 分支用）。
 
 只下载图鉴实际需要的 JSON 与 UI webp，Boss 精灵图裁首帧缩到 156x156，
-最终打成一个 tar.gz 供插件经国内代理一次下载。
+最终把平铺目录和 schema 2 manifest 输出到 --out，供 workflow 同步 assets 分支。
 """
 import argparse
 import hashlib
@@ -12,7 +12,6 @@ import json
 import os
 import re
 import sys
-import tarfile
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -152,7 +151,7 @@ def main():
     if not args.force and ver == args.current_version:
         print(json.dumps({'changed': False, 'version': ver}, ensure_ascii=False))
         return
-    print(f'构建 Nanoka 图鉴资源包：{ver}（当前 {args.current_version or "无"}）')
+    print(f'构建 Nanoka 图鉴资源目录：{ver}（当前 {args.current_version or "无"}）')
 
     out = Path(args.out)
     # A reused output directory may hold old icons/presentation files that are not in this run.
@@ -161,7 +160,8 @@ def main():
     parent = out.resolve().parent
     parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix='.nanoka-build-', dir=parent))
-    vdir = stage / ver
+    # schema 2: flat directory, JSON files live at the snapshot root (no game version subdir)
+    vdir = stage
     uidir = stage / 'ui'
     vdir.mkdir(parents=True, exist_ok=True)
     uidir.mkdir(parents=True, exist_ok=True)
@@ -260,19 +260,13 @@ def main():
     if ok < 100:
         raise SystemExit('图标数量异常，构建中止')
 
-    report = {'changed': True, 'version': ver, 'jsonCount': len(json_rels), 'uiCount': ok, 'uiSkipped': skip, 'missingOptionalIcons': sorted(failed_names), 'warnings': []}
-    from nanoka_presentation import build_presentation, inspect_out, package_manifest, validate_manifest_files
+    report = {'changed': True, 'sourceVersion': ver, 'jsonCount': len(json_rels), 'uiCount': ok, 'uiSkipped': skip, 'missingOptionalIcons': sorted(failed_names), 'warnings': []}
+    from nanoka_presentation import build_presentation, inspect_out
     presentation = build_presentation(icon_names, stage, report)
     manifest = inspect_out(stage)
-    file_name = f'nanoka-{ver}.tar.gz'
-    tar_path = stage / file_name
-    with tarfile.open(tar_path, 'w:gz', compresslevel=6) as tf:
-        for rel in [ver, 'ui', 'presentation', 'manifest.json']:
-            tf.add(stage / rel, arcname=rel, recursive=True)
-    size = tar_path.stat().st_size
-    meta = {'version': ver, 'file': file_name, 'size': size, 'sha256': hashlib.sha256(tar_path.read_bytes()).hexdigest()}
-    (stage / 'version.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
-    report.update({'size': size, 'sha256': meta['sha256'], 'presentationCount': len(presentation), 'manifestFiles': len(manifest['presentation']) + len(manifest['requiredJson']) + len(manifest['requiredUi'])});
+    manifest['sourceVersion'] = ver
+    (stage / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(',', ':')), encoding='utf-8')
+    report.update({'revision': manifest['revision'], 'fileCount': len(manifest['files']), 'totalBytes': sum(e['size'] for e in manifest['files'].values()), 'presentationCount': len(presentation)})
     # Atomic publish to the requested output; failure before this point never replaces a previous build.
     if out.exists():
         retire = parent / ('.nanoka-retire-' + str(os.getpid()))

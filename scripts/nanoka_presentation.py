@@ -47,56 +47,70 @@ def build_presentation(icons, out, report):
     return made
 
 
+def compute_revision(files):
+    rows = []
+    for rel in sorted(files):
+        e = files[rel]
+        rows.append(rel + chr(0) + str(e['size']) + chr(0) + e['sha256'])
+    return hashlib.sha256((chr(10).join(rows)).encode('utf-8')).hexdigest()
+
+
+def collect_files(out):
+    out = Path(out)
+    files = {}
+    for p in sorted(out.rglob('*')):
+        if not p.is_file() or p == out / 'manifest.json':
+            continue
+        rel = str(p.relative_to(out)).replace(chr(92), '/')
+        data = p.read_bytes()
+        files[rel] = {'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+    return files
+
+
 def inspect_out(out):
-    versions = [p.name for p in out.iterdir() if p.is_dir() and p.name not in ('ui', 'presentation') and (p / 'character.json').exists()]
-    if len(versions) != 1:
-        raise ValueError('snapshot version directory is not unique')
-    ver = versions[0]
-    vdir, ui = out / ver, out / 'ui'
-    required_json = [ver + '/' + rel for rel in ('character.json', 'weapon.json', 'equipment.json', 'zh/item.json')]
+    """Collect the flat assets directory into a schema 2 manifest (no game version)."""
+    out = Path(out)
+    required_json = ['character.json', 'weapon.json', 'equipment.json', 'zh/item.json']
     for rel in required_json:
         p = out / rel
         if not p.is_file() or p.stat().st_size <= 0:
             raise ValueError('missing required JSON: ' + rel)
-    chars = json.loads((vdir / 'character.json').read_text(encoding='utf-8'))
-    weapons = json.loads((vdir / 'weapon.json').read_text(encoding='utf-8'))
+    chars = json.loads((out / 'character.json').read_text(encoding='utf-8'))
+    weapons = json.loads((out / 'weapon.json').read_text(encoding='utf-8'))
     if not chars or not weapons:
         raise ValueError('base tables are empty')
     for cid in chars:
-        rel = ver + '/zh/character/' + str(cid) + '.json'
+        rel = 'zh/character/' + str(cid) + '.json'
         if not (out / rel).is_file():
             raise ValueError('missing character: ' + str(cid))
         required_json.append(rel)
     for wid in weapons:
-        rel = ver + '/zh/weapon/' + str(wid) + '.json'
+        rel = 'zh/weapon/' + str(wid) + '.json'
         if not (out / rel).is_file():
             raise ValueError('missing weapon: ' + str(wid))
         required_json.append(rel)
+    ui = out / 'ui'
     required_ui = ['ui/' + p.name for p in ui.iterdir() if p.is_file() and p.suffix == '.webp' and p.stat().st_size > 0]
-    if 'character.json' not in [p.name for p in vdir.iterdir() if p.is_file()]:
-        raise ValueError('missing character.json')
-    # Tests may build tiny snapshots; production builder separately enforces the >=100 icon download gate.
     presentation = [str(p.relative_to(out)).replace(chr(92), '/') for p in (out / 'presentation').rglob('*.webp') if p.stat().st_size > 0]
     if not presentation:
         raise ValueError('no presentation images')
-    manifest = {'schema': 1, 'version': ver, 'requiredJson': sorted(set(required_json)), 'requiredUi': sorted(required_ui), 'presentation': sorted(presentation)}
-    # Every listed file must be non-empty before a manifest is published.
+    required_json, required_ui, presentation = sorted(set(required_json)), sorted(set(required_ui)), sorted(presentation)
     for rel in required_json + required_ui + presentation:
         if not (out / rel).is_file() or (out / rel).stat().st_size <= 0:
             raise ValueError('missing/empty manifest entry: ' + rel)
+    files = collect_files(out)
+    for rel in required_json + required_ui + presentation:
+        if rel not in files:
+            raise ValueError('manifest missing file: ' + rel)
+    manifest = {'schema': 2, 'revision': compute_revision(files), 'files': files, 'requiredJson': required_json, 'requiredUi': required_ui, 'presentation': presentation}
     body = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
     (out / 'manifest.json').write_bytes(body)
     return manifest
 
 
-def package_manifest(manifest, tar_path, out):
-    digest = hashlib.sha256(tar_path.read_bytes()).hexdigest()
-    files = {str(p.relative_to(out)).replace(chr(92), '/'): hashlib.sha256(p.read_bytes()).hexdigest() for p in out.rglob('*') if p.is_file() and p != tar_path}
-    return {'schema': 1, 'version': manifest['version'], 'files': files, 'sha256': digest}
-
 def validate_manifest_files(manifest, out):
-    for rel, expected in manifest['files'].items():
-        target = out / rel
-        if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != expected:
+    for rel, ent in manifest['files'].items():
+        target = Path(out) / rel
+        if not target.is_file() or target.stat().st_size != ent['size'] or hashlib.sha256(target.read_bytes()).hexdigest() != ent['sha256']:
             raise ValueError('snapshot file hash mismatch: ' + rel)
     return True
