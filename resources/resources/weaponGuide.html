@@ -6,13 +6,15 @@
   <link rel="stylesheet" href="{{@zzzStyle}}">
   <link rel="stylesheet" href="{{@guideStyle}}">
   <link rel="stylesheet" href="{{@weaponStyle}}">
+  <style>.ii{display:block;background-position:center;background-repeat:no-repeat;background-size:contain;flex:none}
+{{@iconCss}}</style>
   <title>{{name}} · 音擎图鉴</title>
 </head>
 <body>
 <div class="wrap">
   <div class="head"><h1>{{name}}</h1><span class="meta">音擎图鉴 · Nanoka</span></div>
   <div class="whero">
-    {{if artUrl}}<div class="wimg"><img src="{{@artUrl}}" alt=""></div>{{/if}}
+    {{if artUrl}}<div class="wimg"><i class="ii wimg-art {{@artUrl}}"></i></div>{{/if}}
     <div class="winfo">
       <div class="wnm">{{name}}</div>
       <div class="wbadges"><span class="wrank">{{rankLabel}}</span>{{if typeLabel}}<span class="wtype">{{typeLabel}}</span>{{/if}}</div>
@@ -50,7 +52,7 @@
       <div class="msh">{{st.level}} 级突破</div>
       <div class="msrow"><span class="mcoin">丁尼 <b>{{st.coin}}</b></span>
         {{each st.items m}}
-        <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><img class="mi" src="{{@m.url}}" alt=""></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
+        <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><i class="ii mi {{@m.url}}"></i></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
         {{/each}}
       </div>
     </div>

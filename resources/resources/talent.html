@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{@zzzStyle}}">
   <link rel="stylesheet" href="{{@talentStyle}}">
+  <style>{{@iconCss}}</style>
   <title>{{name}} · 技能与倍率</title>
 </head>
 <body>
 <div class="wrap">
   <div class="head"><h1>{{name}} · 技能与倍率</h1><span class="meta">{{metaLine}} · Nanoka</span></div>
   <div class="pbar">
-    {{if artUrl}}<div class="art"><img src="{{@artUrl}}" alt=""></div>{{/if}}
+    {{if artUrl}}<div class="art"><i class="art-bg{{if artExtra}} {{@artExtra}}{{/if}} {{@artUrl}}"></i></div>{{/if}}
     <div class="info">
       <div class="nm">{{name}}</div>
       {{if intro}}<div class="intro"><span class="il">角色介绍</span>{{@intro}}</div>{{/if}}

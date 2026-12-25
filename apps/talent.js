@@ -4,6 +4,9 @@ import { pathToFileURL } from 'node:url'
 import plugin from '../../../lib/plugins/plugin.js'
 import { buildTalentView, buildMindscapeView } from '../lib/talentView.js'
 import { getConfig } from '../lib/config.js'
+import { ensureAssets, beginGuideRender, endGuideRender, withPinnedSnapshot, getAssetStatus } from '../lib/nanokaAssets.js'
+import { logPerf, logQuery, perfNow } from '../lib/perf.js'
+import { GUIDE_RENDER } from '../lib/renderOptions.js'
 
 const SELF_RES = path.join(process.cwd(), 'plugins', 'zzz-gacha-full', 'resources', 'resources')
 const ZZZ_STYLE = path.join(process.cwd(), 'plugins', 'ZZZ-Plugin', 'resources', 'common', 'style', 'index.css')
@@ -30,51 +33,72 @@ export class Talent extends plugin {
     })
   }
 
-  async render(charName, builder, tpl) {
-    let view
-    try {
-      view = await builder(charName)
-    } catch (e) {
-      await this.reply(`生成失败：${e.message || e}`)
+  async render(charName, builder, tpl, started = perfNow()) {
+    let renderMs = 0
+    const kind = tpl === 'mindscape' ? 'mindscape' : 'talent'
+    await ensureAssets()
+    let view = null
+    let err = null
+    let code = ''
+    await withPinnedSnapshot(async (snap) => {
+      if (!snap) return
+      try { view = await builder(charName) } catch (e) { err = e; code = e.code || 'Error' }
+    })
+    if (!view) {
+      const notReady = !getAssetStatus().ready
+      await this.reply(notReady ? '图鉴资源暂未准备完成，后台仍在准备，请稍后重试（无需重启）' : `生成失败：${err?.message || '图鉴视图不可用'}`)
+      logQuery({ kind, started, error: { code: code || 'ASSET_NOT_READY' } })
       return true
     }
     if (view.error) {
       await this.reply(view.error)
+      logQuery({ kind, started, outcome: 'unresolved' })
       return true
     }
-
     const zzzStyle = fileUrl(ZZZ_STYLE)
     const talentStyle = fileUrl(path.join(SELF_RES, 'talent.css'))
     const mindscapeStyle = fileUrl(path.join(SELF_RES, 'mindscape.css'))
-    const data = Object.assign({}, view, { zzzStyle, talentStyle, mindscapeStyle })
+    const styles = { zzzStyle, talentStyle, mindscapeStyle }
+    const data = Object.assign({}, view, styles, GUIDE_RENDER)
+    delete data.diagnostics
+    let result, error
+    beginGuideRender()
+    const renderStart = perfNow()
     try {
-      await this.e.runtime.render('zzz-gacha-full', `resources/${tpl}`, data, {
-        beforeRender: ({ data }) => Object.assign({}, data, { zzzStyle, talentStyle, mindscapeStyle }),
+      result = await this.e.runtime.render('zzz-gacha-full', `resources/${tpl}`, data, {
+        beforeRender: ({ data }) => Object.assign({}, data, styles),
       })
     } catch (e) {
+      error = e
       await this.reply(`渲染失败：${e.message || e}`)
+    } finally {
+      renderMs = perfNow() - renderStart
+      endGuideRender()
     }
+    logQuery({ kind, buildMs: view.diagnostics?.buildMs, started, renderMs, result, view, error })
     return true
   }
 
   async talentView() {
+    const started = perfNow()
     const cfg = getConfig()
     if (cfg.guide?.enable === false) return false
     const m = (this.e.msg || '').trim().match(TALENT_REG)
     if (!m) return false
     const charName = m[1] || m[2]
     if (!charName) return false
-    return this.render(charName, buildTalentView, 'talent')
+    return this.render(charName, buildTalentView, 'talent', started)
   }
 
   async mindscapeView() {
+    const started = perfNow()
     const cfg = getConfig()
     if (cfg.guide?.enable === false) return false
     const m = (this.e.msg || '').trim().match(MINDSCAPE_REG)
     if (!m) return false
     const charName = m[1] || m[2]
     if (!charName) return false
-    return this.render(charName, buildMindscapeView, 'mindscape')
+    return this.render(charName, buildMindscapeView, 'mindscape', started)
   }
 }
 

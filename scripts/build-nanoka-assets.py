@@ -5,8 +5,11 @@
 最终打成一个 tar.gz 供插件经国内代理一次下载。
 """
 import argparse
+import hashlib
+import tempfile
 import io
 import json
+import os
 import re
 import sys
 import tarfile
@@ -28,7 +31,7 @@ STATIC_ICONS = [
     'IconSpRecover', 'IconThunder', 'IconWind', 'IconFrost', 'IconAuricInk',
     'IconHonedEdge', 'IconGenesisFlare', 'IconFund',
     'Icon_CoreSkill', 'Icon_Evade', 'Icon_Normal', 'Icon_Switch', 'Icon_UltimateReady',
-    'Icon_Special', 'Icon_SpecialReady', 'Icon_QTE', 'IconRoleSkillKeySpecialV2',
+    'Icon_SpecialReady', 'Icon_QTE', 'IconRoleSkillKeySpecialV2',
 ]
 RANKS = ['Armorer', 'Buff', 'Damage', 'Ruin', 'Shield', 'Stun', 'Support']
 BOSS_RE = re.compile(r'^Ex(Small|Big)Boss\d+$')
@@ -47,6 +50,8 @@ def fetch(url, retries=2, timeout=30):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=timeout) as r:
+                if r.status != 200:
+                    raise RuntimeError(f'HTTP {r.status}')
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -150,8 +155,14 @@ def main():
     print(f'构建 Nanoka 图鉴资源包：{ver}（当前 {args.current_version or "无"}）')
 
     out = Path(args.out)
-    vdir = out / ver
-    uidir = out / 'ui'
+    # A reused output directory may hold old icons/presentation files that are not in this run.
+    # Build in a clean sibling staging directory, then swap it only after packaging succeeds.
+    import shutil
+    parent = out.resolve().parent
+    parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix='.nanoka-build-', dir=parent))
+    vdir = stage / ver
+    uidir = stage / 'ui'
     vdir.mkdir(parents=True, exist_ok=True)
     uidir.mkdir(parents=True, exist_ok=True)
 
@@ -161,17 +172,32 @@ def main():
 
     def dl_json(rel):
         data = fetch_json(zzz + rel, retries=2)
+        if data is None:
+            raise RuntimeError(f'JSON 下载或解析失败: {rel}')
         return rel, data
 
     with ThreadPoolExecutor(max_workers=10) as ex:
-        results = dict(ex.map(dl_json, base_json))
-    chars = results.get('character.json') or {}
-    weapons = results.get('weapon.json') or {}
+        fs = [ex.submit(dl_json, rel) for rel in base_json]
+        results = {}
+        try:
+            for f in fs:
+                rel, data = f.result()
+                results[rel] = data
+        finally:
+            for f in fs:
+                f.cancel()
+    chars = results['character.json']
+    weapons = results['weapon.json']
+    if not isinstance(chars, dict) or not isinstance(weapons, dict) or not chars or not weapons:
+        raise SystemExit('基础表缺失或格式异常，构建中止')
+
     for cid in chars:
         json_rels.append(f'zh/character/{cid}.json')
     for wid in weapons:
         json_rels.append(f'zh/weapon/{wid}.json')
     # 新角色 ID 的图标名（如 1671 -> IconRole1671）
+    if not isinstance(results.get('character.json'), dict) or not isinstance(results.get('weapon.json'), dict):
+        raise SystemExit('基础表格式异常，构建中止')
     icon_names = set(collect_icon_names(results.values()))
     for cid in chars:
         icon_names.add(f'IconRole{cid}')
@@ -180,7 +206,7 @@ def main():
     datas = []
     def save_json(rel, data):
         if data is None:
-            return
+            raise RuntimeError(f'必需 JSON 缺失: {rel}')
         datas.append(data)
         target = vdir / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -195,13 +221,14 @@ def main():
             try:
                 _, data = fut.result()
             except Exception as e:
-                print(f'  ! JSON 失败 {rel}: {e}', file=sys.stderr)
-                continue
+                raise SystemExit(f'JSON 下载失败 {rel}，构建中止: {e}')
             save_json(rel, data)
 
     if not (vdir / 'character.json').exists() or (vdir / 'character.json').stat().st_size < 50000:
         raise SystemExit('character.json 缺失或过小，构建中止')
 
+    # 基础职业/属性图标缺了会让所有图鉴缺块；个别角色头像、皮肤和旧 Boss 在官方源中可能未提供，保留占位。
+    required_names = set(STATIC_ICONS)
     icon_names = sorted(set(collect_icon_names(datas)) | icon_names)
     print(f'JSON {len(json_rels)} 个，图标候选 {len(icon_names)} 个')
 
@@ -217,26 +244,48 @@ def main():
             return name, None
 
     ok, skip = 0, 0
+    failed_names = set()
     with ThreadPoolExecutor(max_workers=16) as ex:
         for name, raw in ex.map(dl_icon, icon_names):
             if raw is None:
                 skip += 1
+                failed_names.add(name)
                 continue
             (uidir / f'{name}.webp').write_bytes(raw)
             ok += 1
     print(f'图标落地 {ok} 个，跳过 {skip} 个')
+    required_missing = sorted(n for n in required_names if n not in set(icon_names) - failed_names)
+    if required_missing:
+        raise SystemExit('必要图标缺失，构建中止: ' + ', '.join(required_missing[:12]))
     if ok < 100:
         raise SystemExit('图标数量异常，构建中止')
 
+    report = {'changed': True, 'version': ver, 'jsonCount': len(json_rels), 'uiCount': ok, 'uiSkipped': skip, 'missingOptionalIcons': sorted(failed_names), 'warnings': []}
+    from nanoka_presentation import build_presentation, inspect_out, package_manifest, validate_manifest_files
+    presentation = build_presentation(icon_names, stage, report)
+    manifest = inspect_out(stage)
     file_name = f'nanoka-{ver}.tar.gz'
-    tar_path = out / file_name
+    tar_path = stage / file_name
     with tarfile.open(tar_path, 'w:gz', compresslevel=6) as tf:
-        tf.add(vdir, arcname=ver)
-        tf.add(uidir, arcname='ui')
+        for rel in [ver, 'ui', 'presentation', 'manifest.json']:
+            tf.add(stage / rel, arcname=rel, recursive=True)
     size = tar_path.stat().st_size
-    meta = {'version': ver, 'file': file_name, 'size': size}
-    (out / 'version.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
-    print(json.dumps({'changed': True, **meta}, ensure_ascii=False))
+    meta = {'version': ver, 'file': file_name, 'size': size, 'sha256': hashlib.sha256(tar_path.read_bytes()).hexdigest()}
+    (stage / 'version.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
+    report.update({'size': size, 'sha256': meta['sha256'], 'presentationCount': len(presentation), 'manifestFiles': len(manifest['presentation']) + len(manifest['requiredJson']) + len(manifest['requiredUi'])});
+    # Atomic publish to the requested output; failure before this point never replaces a previous build.
+    if out.exists():
+        retire = parent / ('.nanoka-retire-' + str(os.getpid()))
+        out.rename(retire)
+        try:
+            stage.rename(out)
+        except Exception:
+            retire.rename(out)
+            raise
+        shutil.rmtree(retire)
+    else:
+        stage.rename(out)
+    print(json.dumps(report, ensure_ascii=False), flush=True)
 
 
 if __name__ == '__main__':

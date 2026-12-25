@@ -28,7 +28,8 @@ body::after {
 .pbar { position:relative; height:136px; background:linear-gradient(135deg,rgba(255,210,74,.15),rgba(24,27,34,.55)); border:1px solid rgba(255,210,74,.45); margin:36px 0 10px; overflow:visible }
 .pbar::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(90deg,transparent 25%,rgba(14,16,21,.72) 48%,rgba(14,16,21,.88) 100%) }
 .pbar .art { position:absolute; left:0; top:0; bottom:0; width:160px; z-index:1; pointer-events:none; clip-path:inset(-200px -260px 0 -200px) }
-.pbar .art img { height:128%; width:auto; max-width:none; position:absolute; bottom:0; left:50%; transform:translateX(-50%) }
+.pbar .art .art-bg { height:128%; width:auto; min-width:100%; aspect-ratio:1; background-size:contain; background-position:center bottom; background-repeat:no-repeat; position:absolute; bottom:0; left:50%; transform:translateX(-50%) }
+.pbar .art .art-bg.wide { aspect-ratio:420 / 320 }
 .pbar .info { margin-left:160px; padding:10px 14px 10px 10px; position:relative; z-index:3 }
 .pbar .nm { font-size:22px; color:#ffd24a; margin-bottom:4px }
 .pbar .sub { font-size:10px; color:#8a8f9c; margin-bottom:8px }

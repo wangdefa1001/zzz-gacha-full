@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{@zzzStyle}}">
   <link rel="stylesheet" href="{{@guideStyle}}">
+  <style>.ii{display:block;background-position:center;background-repeat:no-repeat;background-size:contain;flex:none}
+{{@iconCss}}</style>
   <title>{{name}} · 代理人图鉴</title>
 </head>
 <body>
@@ -13,7 +15,7 @@
   <div class="cols">
     <div class="col">
       <div class="hero">
-        {{if artUrl}}<div class="art"><img src="{{@artUrl}}" alt=""></div>{{/if}}
+        {{if artUrl}}<div class="art"><i class="art-bg{{if artExtra}} {{@artExtra}}{{/if}} {{@artUrl}}"></i></div>{{/if}}
         <div class="info">
           <div class="igroup">
             {{each infoRows r}}
@@ -38,7 +40,7 @@
       {{if skins.length}}
       <div class="box"><div class="bh">角色装束 · {{skins.length}} 套</div><div class="bb"><div class="row">
         {{each skins s}}
-        <div class="hcard"><img src="{{@s.url}}" alt=""><span>{{s.name}}</span></div>
+        <div class="hcard"><i class="ii {{@s.url}}"></i><span>{{s.name}}</span></div>
         {{/each}}
       </div></div></div>
       {{/if}}
@@ -54,7 +56,7 @@
       {{if weapon}}
       <div class="box"><div class="bh">常用音擎</div><div class="bb">
         <div class="wcard">
-          <span class="ic">{{if weapon.url}}<img src="{{@weapon.url}}" alt="">{{/if}}</span>
+          <span class="ic">{{if weapon.url}}<i class="ii {{@weapon.url}}"></i>{{/if}}</span>
           <span class="txt"><span class="nm">{{weapon.name}}</span><span class="ef">基础攻击 {{weapon.atk}} · 副词条 {{weapon.sub}}</span></span>
           <span class="pct">{{weapon.rank}}</span>
         </div>
@@ -66,7 +68,7 @@
         {{each combos c}}
         <div class="ccard">
           <span class="tag">{{c.tag}}</span>
-          <div class="cic">{{each c.suits s}}<img src="{{@s.url}}" alt="">{{/each}}</div>
+          <div class="cic">{{each c.suits s}}<i class="ii {{@s.url}}"></i>{{/each}}</div>
           <div class="cnm">{{each c.suits s}}<span class="cn">{{s.name}} <b>{{s.pieces}}</b></span>{{/each}}</div>
         </div>
         {{/each}}
@@ -76,7 +78,7 @@
       {{if slotRows.length}}
       <div class="box"><div class="bh">推荐驱动盘词条</div><div class="bb">
         {{each slotRows s}}
-        <div class="slot"><span class="no">{{s.no}}</span><span class="p">{{if s.url}}<img src="{{@s.url}}" alt="">{{/if}}{{s.name}}</span></div>
+        <div class="slot"><span class="no">{{s.no}}</span><span class="p">{{if s.url}}<i class="ii {{@s.url}}"></i>{{/if}}{{s.name}}</span></div>
         {{/each}}
         {{if subProps.length}}
         <div class="sub" style="margin-top:6px"><b>副词条优先：</b>{{subProps.join(' / ')}}</div>
@@ -88,7 +90,7 @@
         <div class="mat-note">丁尼 <b>{{lvCoin}}</b></div>
         <div class="mat-grid">
           {{each lvMats m}}
-          <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><img class="mi" src="{{@m.url}}" alt=""></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
+          <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><i class="ii mi {{@m.url}}"></i></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
           {{/each}}
         </div>
       </div></div>
@@ -97,7 +99,7 @@
         <div class="mat-note">丁尼 <b>{{skCoin}}</b></div>
         <div class="mat-grid">
           {{each skMats m}}
-          <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><img class="mi" src="{{@m.url}}" alt=""></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
+          <span class="mc">{{if m.url}}<span class="mi-box{{if m.boss}} boss{{/if}}"><i class="ii mi {{@m.url}}"></i></span>{{else}}<span class="mi-ph"></span>{{/if}}<span class="mn">{{m.name}}</span><span class="mq">×{{m.qty}}</span></span>
           {{/each}}
         </div>
       </div></div>
@@ -109,7 +111,7 @@
         {{each prioGroups g}}
         <div class="pg">
           <span class="pl">{{g.label}}</span>
-          <span class="ps">{{each g.skills s}}{{if $index > 0}}<span class="arrow">&gt;</span>{{/if}}<span class="pi">{{if s.url}}<img src="{{@s.url}}" alt="">{{/if}}{{s.name}}</span>{{/each}}</span>
+          <span class="ps">{{each g.skills s}}{{if $index > 0}}<span class="arrow">&gt;</span>{{/if}}<span class="pi">{{if s.url}}<i class="ii {{@s.url}}"></i>{{/if}}{{s.name}}</span>{{/each}}</span>
         </div>
         {{/each}}
       </div></div>

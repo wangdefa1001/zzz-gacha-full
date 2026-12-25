@@ -10,3 +10,6 @@ Thumbs.db
 config/config.json
 # Nanoka 图鉴数据与图标缓存（按需下载，不入库）
 data/
+# 图鉴回归测试的隔离目录与临时打包产物
+test/.tmp-nanoka-test/
+test/.pkg-*/
