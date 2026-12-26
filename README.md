@@ -160,7 +160,6 @@ resources/common/     锅巴面板插件图标
 resources/resources/  账本+统计+群排名+图鉴卡片模板/CSS/图标
 test/                 自造数据的行为测试（node test/run-tests.mjs）
 ```
-```
 
 ## 免责
 仅调用米哈游公开的官方数据接口用于个人数据展示，请合理使用，遵守游戏与平台条款。
