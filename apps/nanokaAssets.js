@@ -1,9 +1,10 @@
+import { commandRegExp } from '../lib/commandPrefix.js'
 // 图鉴资源手动更新：%更新图鉴资源
 import plugin from '../../../lib/plugins/plugin.js'
 import { syncAssets, getAssetBases, getActiveSnapshot, getAssetStatus } from '../lib/nanokaAssets.js'
 import { clearDataUriCache } from '../lib/nanoka.js'
 
-const REG = /^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:更新|刷新)\s*(?:图鉴)?\s*资源$/
+const REG = commandRegExp("(?:更新|刷新)\\s*(?:图鉴)?\\s*资源")
 
 export class NanokaAssets extends plugin {
   constructor() {

@@ -2,6 +2,8 @@
 
 TRSS-Yunzai（云崽）《绝区零》增强插件：**全量抽卡记录补全** + **`%菲林` 显示当前资源**。
 
+> 所有命令只接受四种前缀：`%`、`#zzz`、`#ZZZ`、`#绝区零`；不再接受 `/`、`％`、裸 `#` 或省略前缀。
+
 > 本插件定位为 **ZZZ-Plugin 的扩展插件**：补充 ZZZ 原插件不支持的内容（全量抽卡补全、菲林账本/收入统计深色面板），不修改 `ZZZ-Plugin` 任何源码，只在运行时复用其 `dist` 模块与数据，安全无侵入。
 >
 > 已适配 **锅巴面板**：可在面板「插件配置 → 绝区零插件扩展」里用开关控制是否劫持 ZZZ 月报指令，无需重启、即时生效。
@@ -11,7 +13,7 @@ TRSS-Yunzai（云崽）《绝区零》增强插件：**全量抽卡记录补全*
 1. 把本仓库克隆/放入 Yunzai 的 `plugins/` 目录：
    ```bash
    cd Yunzai/plugins
-   git clone https://github.com/wangdefa1001/zzz-gacha-full.git
+   git clone --depth=1 https://github.com/wangdefa1001/zzz-gacha-full.git
    ```
 2. 依赖：需已安装 **ZZZ-Plugin**（提供抽卡数据与渲染）与 **genshin** 插件、**miao-plugin** 资源。
 3. 如缺依赖，在 Yunzai 根目录执行 `pnpm i`。
@@ -46,7 +48,7 @@ git pull
 | `%菲林` / `%月报` / `%收入` / `%菲林9月` / `%菲林上月` / `%菲林2025年9月` | 菲林账本 | 当月/指定月收入预览（菲林/母带/邦布券）+ 菲林收入组成（各来源占比进度条）+ 当前持有资源 |
 | `%菲林统计` / `%月报统计` / `%收入统计` 等 | 收入统计 | 全量累计收入 + 每月细则（每页 6 个月，`%菲林统计 2` 翻页） |
 
-- 关键词 `monthly / 菲林 / 邦布券 / 收入 / 月报` 均支持，前缀 `# % ％ /` 与 `zzz / ZZZ / 绝区零 / 绝区` 任选。
+- 关键词 `monthly / 菲林 / 邦布券 / 收入 / 月报` 均支持；命令前缀只接受 `%`、`#zzz`、`#ZZZ`、`#绝区零`。
 - **母带口径**：收入侧「母带」= 加密母带 + 原装母带合计（官方 `MatserTapeData`，复用 ZZZ 原月报合并图标）；当前持有侧仍分开显示两项。
 - 未绑定 / 无 CK / 数据拉取失败时交回原插件，保持原体验；月报与当前持有任一成功即出图。
 - 统计拉取全部历史月份，单个请求失败自动跳过该月。
@@ -81,7 +83,7 @@ ZZZ 原插件的群排名只覆盖战斗玩法（深渊/危局/爬塔等），�
 
 - 角色名支持常用别名与外号，例如 `%鲨鱼妹图鉴`、`%鲨鱼妹天赋`、`%星见雅命座`、`%鲨鱼妹专武图鉴`、`%11号图鉴` 均可触发。
 - 资料与图标来自 Nanoka 静态数据，放在本仓库 `assets` 分支的**普通目录**（不进主代码树）：根下是 `manifest.json`、`character.json` / `weapon.json` / `equipment.json`、`zh/`、`ui/`、`presentation/`，没有 tar 包、没有版本目录也没有 `version.json`。可在 GitHub 上直接浏览、单独替换某个文件；客户端经国内代理取 `manifest.json`，再按其中每个文件的 `size`+`sha256` 只下载新增或变化的文件到 `plugins/zzz-gacha-full/data/nanoka/.store/<revision>/`。之后查询全本地读盘，不连 Cloudflare、不需要手动放缓存。
-- **新角色自动更新**：GitHub Actions 每 6 小时检查 Nanoka `manifest.json` 的 `zzz.latest`（仅作构建触发源/溯源，不进文件名、路径或快照名），自动把结果同步到 `assets` 分支的同一套普通目录；Git 只提交新增/变化文件。机器人启动后与查询新角色时自动检查资源 `revision`，只下载新增或变化文件。即使本地别名表还没收录新角色，也会从 `zh/character/*.json` 直接匹配中文名。
+- **新角色自动更新**：GitHub Actions 每周日检查 Nanoka `manifest.json` 的 `zzz.latest`（仅作构建触发源/溯源，不进文件名、路径或快照名），自动把结果同步到 `assets` 分支的同一套普通目录；Git 只提交新增/变化文件。机器人启动后与查询新角色时自动检查资源 `revision`，只下载新增或变化文件。即使本地别名表还没收录新角色，也会从 `zh/character/*.json` 直接匹配中文名。
 - 下载代理可在**锅巴面板**修改（见第 5 节），支持多个代理逗号/换行分隔，失败自动回退 GitHub 直连；也可发 `%更新图鉴资源` 立即按新代理同步。
 - 所有图片内联为 data URI，不依赖渲染 base 路径；Boss 掉落材料图集按首帧裁切显示。
 - 常用音擎取专武（按 Nanoka 图标名 `Weapon_<S|A>_<角色ID>` 精确匹配），驱动盘组合按 Nanoka 的「4件套 + 2件套」口径展示。
@@ -115,55 +117,49 @@ ZZZ 原插件的群排名只覆盖战斗玩法（深渊/危局/爬塔等），�
 
 也可手动编辑 `config/config.json`（格式见 `config/config.example.json`）；该文件不纳入 git，更新插件不会被覆盖。
 
-## 安装
-
-1. 把本仓库克隆/放入 Yunzai 的 `plugins/` 目录：
-   ```bash
-   cd Yunzai/plugins
-   git clone https://github.com/wangdefa1001/zzz-gacha-full.git
-   ```
-2. 依赖：需已安装 **ZZZ-Plugin**（提供抽卡数据与渲染）与 **genshin** 插件、**miao-plugin** 资源。
-3. 如缺依赖，在 Yunzai 根目录执行 `pnpm i`。
-4. 重启 bot。
-
-## 更新
-
-```bash
-cd Yunzai/plugins/zzz-gacha-full
-git pull
-```
-然后重启 bot。
-
 ## 目录结构
 
 ```
-index.js              插件入口（扫描 apps/*，打印加载横幅）
+index.js              插件入口（import.meta 定位目录，扫描 apps/*）
 guoba.support.js      锅巴面板适配（扩展插件信息 + 劫持开关等配置）
 apps/gachaFull.js     %抽卡补全 系列指令
 apps/monthlyHijack.js %菲林 系列月报劫持（账本/统计，读开关）
 apps/panelRank.js     %<角色名>排名 练度群排名指令
 apps/guide.js         %<角色名>图鉴 代理人图鉴指令
 apps/talent.js        %<角色名>天赋 / %<角色名>命座 指令
+apps/weaponGuide.js   %<音擎名|角色名专武>图鉴 音擎图鉴指令
+apps/nanokaAssets.js  %更新图鉴资源 手动同步指令
+lib/commandPrefix.js  命令前缀唯一来源（% / #zzz / #ZZZ / #绝区零）
 lib/panelRank.js      练度群排名数据层（复用 ZZZ 面板缓存/群成员映射）
 lib/nanoka.js         Nanoka 静态数据与图标缓存层
 lib/nanokaAssets.js   图鉴资源目录（assets 分支）代理可配的增量同步层
-scripts/build-nanoka-assets.py  按 Nanoka 上游数据构建平铺目录 + manifest
-.github/workflows/nanoka-assets.yml  定时同步普通资源目录到 assets 分支
 lib/guideView.js      代理人图鉴数据汇总（含 data URI 内联）
 lib/talentView.js     技能与倍率 / 意象影画数据汇总
-lib/config.js         插件自有配置读写（config/config.json）
-lib/official.js       官方「调配统计」接口
+lib/weaponGuideView.js 音擎图鉴数据汇总
 lib/reconstruct.js    按 S 阶梯整池重建
-lib/fill.js           明细补全（authkey 接口）
-lib/offfill.js        官方重建写盘（含备份）
+lib/official.js       官方「调配统计」接口
 lib/resources.js      当前资源 cur_tickets 解析
+lib/httpJson.js       共享 HTTP JSON 超时/重试封装
+lib/gachaBackup.js    抽卡记录写前备份（保留最近 10 份）
+lib/groupUid.js       群成员 UID→QQ 映射（Redis Hash）
+lib/imageSet.js       图片去重内联
+lib/perf.js           出图耗时统计
+lib/fill.js / lib/offfill.js  明细补全 / 官方重建写盘
 lib/monthlyView.js    月报数据整理（收入组成/母带口径/年月解析）
-lib/resolve.js        CK/绑定解析
+lib/config.js         插件自有配置读写（config/config.json）
 lib/mods.js           惰性复用 ZZZ-Plugin 模块（含月报接口）
+lib/resolve.js        CK/绑定解析
 lib/roleArt.js        立绘随机/按编号取图（内联 data URI）
+lib/renderOptions.js  图鉴渲染参数
+lib/charAliases.js / lib/enumerate.js  别名与枚举辅助
 config/config.json    用户实际配置（锅巴面板写入，不入库）
+scripts/build-nanoka-assets.py  按 Nanoka 上游数据构建平铺目录 + manifest
+scripts/nanoka_presentation.py  预览缩略图生成
+.github/workflows/nanoka-assets.yml  每周日同步普通资源目录到 assets 分支
 resources/common/     锅巴面板插件图标
-resources/resources/  账本+统计+群排名卡片模板/CSS/图标
+resources/resources/  账本+统计+群排名+图鉴卡片模板/CSS/图标
+test/                 自造数据的行为测试（node test/run-tests.mjs）
+```
 ```
 
 ## 免责

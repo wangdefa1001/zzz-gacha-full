@@ -1,8 +1,10 @@
 import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const appDir = './plugins/zzz-gacha-full/apps'
+const appDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'apps')
 const appFiles = fs.readdirSync(appDir).filter(f => f.endsWith('.js'))
-const ret = appFiles.map(f => import(`./apps/${f}`))
+const ret = appFiles.map(f => import(pathToFileURL(path.join(appDir, f)).href))
 const settled = await Promise.allSettled(ret)
 
 const apps = {}

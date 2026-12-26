@@ -6,9 +6,10 @@ import { offFillOne, POOL_ORDER } from '../lib/offfill.js'
 import { listAllZzzTargets } from '../lib/enumerate.js'
 import { mods } from '../lib/mods.js'
 import { setUidAndQQ } from '../lib/groupUid.js'
+import { COMMAND_PREFIX_SOURCE } from '../lib/commandPrefix.js'
 
 // 与 Yunzai loader 的 zzzReg 规范化对齐：%抽卡补全 会被转成 #绝区零抽卡补全
-const PREFIX = '^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?'
+const PREFIX = '^' + COMMAND_PREFIX_SOURCE
 
 function fmtDetail(uid, stat, mode) {
   const lines = [`绝区零 UID ${uid} ${mode}`]

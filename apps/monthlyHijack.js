@@ -8,6 +8,7 @@ import { resolveMonth, buildV31View, buildCollectView } from '../lib/monthlyView
 import { pickRoleArt } from '../lib/roleArt.js'
 import { getConfig } from '../lib/config.js'
 import { setUidAndQQ } from '../lib/groupUid.js'
+import { COMMAND_PREFIX_SOURCE } from '../lib/commandPrefix.js'
 
 // 本插件自身的 resources 目录（与 ZZZ 无关）
 const SELF_RES = path.join(process.cwd(), 'plugins', 'zzz-gacha-full', 'resources', 'resources')
@@ -17,9 +18,9 @@ const ZZZ_STYLE = path.join(process.cwd(), 'plugins', 'ZZZ-Plugin', 'resources',
 // 指令关键词（与 ZZZ-Plugin 原月报一致）
 const KEY = 'monthly|菲林|邦布券|收入|月报'
 // 统计类：如 %菲林统计 / %月报统计 / %菲林统计 2（第 2 页）
-const COLLECT_REG = `^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:${KEY})统计(?:\\s*(\\d{1,3}))?$`
+const COLLECT_REG = `^${COMMAND_PREFIX_SOURCE}(?:${KEY})统计(?:\\s*(\\d{1,3}))?$`
 // 月报类：裸 %菲林、%菲林9月、%月报、%收入、%菲林2025年9月、%菲林上月 等
-const MONTHLY_REG = `^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:${KEY})(?:(\\d{4})年)?(?:(\\d{1,2}|上)月)?$`
+const MONTHLY_REG = `^${COMMAND_PREFIX_SOURCE}(?:${KEY})(?:(\\d{4})年)?(?:(\\d{1,2}|上)月)?$`
 
 function fileUrl(p) {
   try { return pathToFileURL(p).href } catch { return 'file://' + p }
@@ -108,24 +109,17 @@ export class MonthlyHijack extends plugin {
     const monthArg = this._parseMonthArg()
     const m = await mods()
 
-    // 月报数据（失败则回退到只显示当前持有，不整体失败）
-    let monthlyRaw = null
-    try {
-      monthlyRaw = await m.getMonthly(ctx.api, ctx.deviceFp, monthArg)
-    } catch (e) { monthlyRaw = null }
-
-    // 上月月报（用于「上月到手」对比；失败不影响主流程）
+    // 月报/上月/当前持有三个请求相互独立：并发发起、各自失败回落 null（allSettled 不抛）。
     const curMonth = monthArg || resolveMonth('', '')
     const lastMonth = shiftMonth(curMonth, -1)
-    let lastRaw = null
-    try {
-      if (lastMonth) lastRaw = await m.getMonthly(ctx.api, ctx.deviceFp, lastMonth)
-    } catch (e) { lastRaw = null }
-
-    // 当前持有资源
-    let res = null
-    try { res = await fetchCurResources(ctx.ck, uid, ctx.region || 'prod_gf_cn') }
-    catch (e) { res = null }
+    const [monthlyRes, lastRes, resRes] = await Promise.allSettled([
+      Promise.resolve().then(() => m.getMonthly(ctx.api, ctx.deviceFp, monthArg)),
+      lastMonth ? Promise.resolve().then(() => m.getMonthly(ctx.api, ctx.deviceFp, lastMonth)) : Promise.resolve(null),
+      fetchCurResources(ctx.ck, uid, ctx.region || 'prod_gf_cn'),
+    ])
+    const monthlyRaw = monthlyRes.status === 'fulfilled' ? monthlyRes.value : null
+    const lastRaw = lastRes.status === 'fulfilled' ? lastRes.value : null
+    const res = resRes.status === 'fulfilled' ? resRes.value : null
 
     // 两者都没有：交回原插件，避免空白图
     if (!monthlyRaw && !res) return false

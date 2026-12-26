@@ -6,6 +6,7 @@ import plugin from '../../../lib/plugins/plugin.js'
 import { buildGuideView } from '../lib/guideView.js'
 import { buildWeaponGuideView } from '../lib/weaponGuideView.js'
 import { getConfig } from '../lib/config.js'
+import { commandRegExp } from '../lib/commandPrefix.js'
 import { ensureAssets, beginGuideRender, endGuideRender, withPinnedSnapshot, getAssetStatus } from '../lib/nanokaAssets.js'
 import { logQuery, logPerf, perfNow } from '../lib/perf.js'
 import { GUIDE_RENDER } from '../lib/renderOptions.js'
@@ -20,7 +21,7 @@ function incompleteReply() {
   return '图鉴资源暂未准备完成，后台仍在准备，请稍后重试（无需重启；可发送 %更新图鉴资源 查看进度）'
 }
 
-const GUIDE_REG = /^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:图鉴\s*([\u4e00-\u9fa5A-Za-z0-9·&「」-]{1,14})|([\u4e00-\u9fa5A-Za-z0-9·&「」-]{1,14}?)\s*(?:图鉴|资料|档案))$/
+const GUIDE_REG = commandRegExp("(?:图鉴\\s*([\\u4e00-\\u9fa5A-Za-z0-9·&「」-]{1,14})|([\\u4e00-\\u9fa5A-Za-z0-9·&「」-]{1,14}?)\\s*(?:图鉴|资料|档案))")
 
 export class Guide extends plugin {
   constructor() {
@@ -88,6 +89,7 @@ export class Guide extends plugin {
       await ensureAssets()
       let dispatch = null
       let viewError = ''
+      let viewNotFound = false
       let kind = 'guide'
       await withPinnedSnapshot(async (snap) => {
         if (!snap) return
@@ -105,10 +107,11 @@ export class Guide extends plugin {
           kind = 'weapon'
           const weaponStyle = fileUrl(path.join(SELF_RES, 'weaponGuide.css'))
           dispatch = { view: wv, tpl: 'weaponGuide', label: '音擎图鉴', styles: { zzzStyle, guideStyle, weaponStyle } }
-        } else if (gv?.error) viewError = gv.error
+        } else if (gv?.error) { viewError = gv.error; viewNotFound = Boolean(gv.notFound) }
       })
       if (dispatch) return this.render(dispatch.view, dispatch.tpl, dispatch.styles, dispatch.label, started)
       if (viewError) {
+        if (viewNotFound) { logPerf('guide_dispatch', { kind, outcome: 'yielded', totalMs: perfNow() - started }); return false }
         await this.reply(viewError)
         return true
       }

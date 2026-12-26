@@ -7,6 +7,7 @@ import { getConfig } from '../lib/config.js'
 import { ensureAssets, beginGuideRender, endGuideRender, withPinnedSnapshot, getAssetStatus } from '../lib/nanokaAssets.js'
 import { logPerf, logQuery, perfNow } from '../lib/perf.js'
 import { GUIDE_RENDER } from '../lib/renderOptions.js'
+import { COMMAND_PREFIX_SOURCE } from '../lib/commandPrefix.js'
 
 function incompleteReply() { return '图鉴资源暂未准备完成，后台仍在准备，请稍后重试（无需重启；可发送 %更新图鉴资源 查看进度）' }
 
@@ -21,7 +22,7 @@ function fileUrl(p) {
 // 只捕获明确带「专武 / 音擎」的指令；纯「XX图鉴 / 图鉴 XX」交给角色图鉴处理，
 // 角色解析失败时再由 guide.js 兜底按音擎名查，避免每条角色图鉴都先触发一次 weapon.json 请求。
 const WEAPON_REG = new RegExp(
-  '^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:' +
+  '^' + COMMAND_PREFIX_SOURCE + '(?:' + 
     `(?:专武|音擎)\\s*(?:图鉴)?\\s*(${CH})` +
     `|(${CH})\\s*(?:专武|音擎)(?:图鉴)?` +
     `|图鉴\\s*(?:专武|音擎)\\s*(${CH})` +
@@ -76,6 +77,7 @@ export class WeaponGuide extends plugin {
       }
       // 非专武类命令解析不出来时静默让位给角色图鉴，仅当未尝试解析。
       if (!view || view.error) {
+        if (view?.notFound) { logPerf('guide_dispatch', { kind: 'weapon', outcome: 'yielded', totalMs: perfNow() - started }); return false }
         if (!byChar) {
           if (!tried) return false
           logPerf('guide_dispatch', { kind: 'weapon', outcome: 'unresolved', totalMs: perfNow() - started })

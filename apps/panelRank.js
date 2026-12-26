@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import plugin from '../../../lib/plugins/plugin.js'
 import { buildPanelRank } from '../lib/panelRank.js'
 import { getConfig } from '../lib/config.js'
+import { commandRegExp } from '../lib/commandPrefix.js'
 
 // 本插件资源目录
 const SELF_RES = path.join(process.cwd(), 'plugins', 'zzz-gacha-full', 'resources', 'resources')
@@ -14,7 +15,7 @@ function fileUrl(p) {
 }
 
 // 群排名指令：<角色名>排名 / <角色名>排行榜 / <角色名>综合榜（可选页码）
-const RANK_REG = /^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?([\u4e00-\u9fa5A-Za-z0-9·]{1,12}?)(?:面板|圣遗物|驱动盘)?(?:排名|排行|综合榜)(?:\s*(\d{1,3}))?$/
+const RANK_REG = commandRegExp("([\\u4e00-\\u9fa5A-Za-z0-9·]{1,12}?)(?:面板|圣遗物|驱动盘)?(?:排名|排行|综合榜)(?:\\s*(\\d{1,3}))?")
 
 export class PanelRank extends plugin {
   constructor() {
@@ -51,6 +52,7 @@ export class PanelRank extends plugin {
       return true
     }
     if (view.error) {
+      if (view.notFound) return false
       await this.reply(view.error)
       return true
     }

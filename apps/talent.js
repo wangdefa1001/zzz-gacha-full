@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import plugin from '../../../lib/plugins/plugin.js'
 import { buildTalentView, buildMindscapeView } from '../lib/talentView.js'
 import { getConfig } from '../lib/config.js'
+import { commandRegExp } from '../lib/commandPrefix.js'
 import { ensureAssets, beginGuideRender, endGuideRender, withPinnedSnapshot, getAssetStatus } from '../lib/nanokaAssets.js'
 import { logPerf, logQuery, perfNow } from '../lib/perf.js'
 import { GUIDE_RENDER } from '../lib/renderOptions.js'
@@ -16,8 +17,8 @@ function fileUrl(p) {
 }
 
 // 天赋 / 技能倍率 / 技能 一类，命座 / 影画 一类，各自独立规则
-const TALENT_REG = /^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:(?:天赋|技能倍率|技能)\s*([\u4e00-\u9fa5A-Za-z0-9·&「」-]{1,14})|([\u4e00-\u9fa5A-Za-z0-9·&「」-]{1,14}?)\s*(?:天赋|技能倍率|技能))$/
-const MINDSCAPE_REG = /^[#%％/]?(?:zzz|ZZZ|绝区零|绝区)?(?:(?:命座|影画)\s*([\u4e00-\u9fa5A-Za-z0-9·&「」-]{1,14})|([\u4e00-\u9fa5A-Za-z0-9·&「」-]{1,14}?)\s*(?:命座|影画))$/
+const TALENT_REG = commandRegExp("(?:(?:天赋|技能倍率|技能)\\s*([\\u4e00-\\u9fa5A-Za-z0-9·&「」-]{1,14})|([\\u4e00-\\u9fa5A-Za-z0-9·&「」-]{1,14}?)\\s*(?:天赋|技能倍率|技能))")
+const MINDSCAPE_REG = commandRegExp("(?:(?:命座|影画)\\s*([\\u4e00-\\u9fa5A-Za-z0-9·&「」-]{1,14})|([\\u4e00-\\u9fa5A-Za-z0-9·&「」-]{1,14}?)\\s*(?:命座|影画))")
 
 export class Talent extends plugin {
   constructor() {
@@ -51,8 +52,9 @@ export class Talent extends plugin {
       return true
     }
     if (view.error) {
-      await this.reply(view.error)
       logQuery({ kind, started, outcome: 'unresolved' })
+      if (view.notFound) { logPerf('guide_dispatch', { kind, outcome: 'yielded', totalMs: perfNow() - started }); return false }
+      await this.reply(view.error)
       return true
     }
     const zzzStyle = fileUrl(ZZZ_STYLE)

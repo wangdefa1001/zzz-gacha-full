@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "绝区零全量抽卡记录补全（不改 ZZZ-Plugin 源码，复用其 dist 模块）",
-  "main": "index.js"
+  "description": "绝区零增强插件：全量抽卡记录补全、菲林账本、练度群排名、代理人图鉴与音擎图鉴（不改 ZZZ-Plugin 源码，复用其 dist 模块）",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test/run-tests.mjs"
+  }
 }
