@@ -3,12 +3,15 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { backupGacha, listGachaBackups } from '../lib/gachaBackup.js'
 import { summarizeGacha, validateGachaPayload, readBackup, previewRestore, restoreGachaBackup, listBackups } from '../lib/gachaRestore.js'
 import { reconstructPool } from '../lib/reconstruct.js'
 
+const tempRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '.tmp-gacha-restore')
 function fakeStore(initial) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zzz-restore-'))
+  fs.mkdirSync(tempRoot, { recursive: true })
+  const tmp = fs.mkdtempSync(path.join(tempRoot, 'case-'))
   fs.mkdirSync(path.join(tmp, 'gacha'), { recursive: true })
   const uid = '10001'
   const file = path.join(tmp, 'gacha', uid + '.json')

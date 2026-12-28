@@ -3,11 +3,14 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { backupGacha } from '../lib/gachaBackup.js'
 import { fetchWithTimeout, createHttpGetJson } from '../lib/httpJson.js'
 
 test('data safety: backupGacha 只保留最近 10 份且内容为当次写入前快照', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zzz-gacha-backup-'))
+  const tmpRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '.tmp-data-safety')
+  fs.mkdirSync(tmpRoot, { recursive: true })
+  const tmp = fs.mkdtempSync(path.join(tmpRoot, 'case-'))
   try {
     const gdir = path.join(tmp, 'gacha'); fs.mkdirSync(gdir)
     const uid = '10001'; const file = path.join(gdir, uid + '.json')
