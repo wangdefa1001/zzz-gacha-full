@@ -120,7 +120,7 @@ export class Guide extends plugin {
       return false
     } catch (e) {
       logPerf('guide_dispatch', { kind: 'guide', outcome: 'error', errorCode: e.code || 'Error', totalMs: perfNow() - started })
-      await this.reply(e.code === 'ASSET_NOT_READY' || !getAssetStatus().ready ? incompleteReply() : `图鉴生成失败：${e.message || e}`)
+      await this.reply(e.code === 'UPSTREAM_INCOMPATIBLE' ? e.message : (e.code === 'ASSET_NOT_READY' || !getAssetStatus().ready ? incompleteReply() : `图鉴生成失败：${e.message || e}`))
       return true
     }
   }

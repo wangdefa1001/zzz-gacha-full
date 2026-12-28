@@ -1,12 +1,22 @@
 # zzz-gacha-full
 
-TRSS-Yunzai（云崽）《绝区零》增强插件：**全量抽卡记录补全** + **`%菲林` 显示当前资源**。
+TRSS-Yunzai（云崽）《绝区零》模块化增强插件：以独立指令补充 ZZZ-Plugin 未覆盖的能力，不修改上游源码。运行环境：**Node.js >= 20**；仅在重建图鉴资源时需要 **Python >= 3.12 + Pillow**。
 
 > 所有命令只接受四种前缀：`%`、`#zzz`、`#ZZZ`、`#绝区零`；不再接受 `/`、`％`、裸 `#` 或省略前缀。
 
 > 本插件定位为 **ZZZ-Plugin 的扩展插件**：补充 ZZZ 原插件不支持的内容（全量抽卡补全、菲林账本/收入统计深色面板），不修改 `ZZZ-Plugin` 任何源码，只在运行时复用其 `dist` 模块与数据，安全无侵入。
 >
 > 已适配 **锅巴面板**：可在面板「插件配置 → 绝区零插件扩展」里用开关控制是否劫持 ZZZ 月报指令，无需重启、即时生效。
+
+## 模块一览
+
+- **抽卡重建**：全量明细补全、官方调配统计重建、占位/合成标记、写前备份与主人级回滚。
+- **月报劫持**：`%菲林` 账本与 `%收入统计` 的深色面板；`hijack.ledger` / `hijack.collect` 默认开启，可即时关闭交回上游。
+- **练度排行**：按角色面板分/综合分做群内排行；`panelRank.enable` 默认开启，每页默认 15 人。
+- **图鉴资源**：角色图鉴、天赋/命座、音擎/专武图鉴与普通目录 `assets` 增量快照；`guide.enable` 与 `guide.autoUpdateAssets` 默认开启，`guide.assetProxy` 默认 `https://ghproxy.mihomo.me/`。
+- **通用集成工具**：上游契约自检与能力隔离降级、统一命令前缀、主人级 `%zzz补全状态` 只读诊断、备份工具、共享超时 HTTP。
+
+详细边界与数据流见 [架构文档](docs/architecture.md)，已验证上游版本/commit 与降级策略见 [兼容性说明](docs/compatibility.md)，抽卡附加字段与回滚前必读见 [数据格式说明](docs/data-format.md)。
 
 ## 安装
 
@@ -39,6 +49,18 @@ git pull
 | `%抽卡补全预览` | 预览，不写盘 |
 | `%抽卡补全官方` / `%抽卡补全官方预览` | 仅用官方调配统计重建（预览不写盘） |
 | `%全部抽卡补全`（及 `预览`/`官方`/`官方预览`） | 对本机所有已绑定账号执行（**仅主人**） |
+
+#### 备份与回滚
+
+每次 `%抽卡补全`、`%抽卡补全官方`、`%全部抽卡补全` 这类会写入的用户动作，只在第一次写盘前自动备份一次（每个 UID 保留最近 10 份）；预览不写盘、不备份。
+
+| 命令 | 说明 |
+| --- | --- |
+| `%抽卡回滚` | **仅主人**：按最新在前列出备份序号、时间、总条数、占位/合成 S 数量和分池条数 |
+| `%抽卡回滚预览 <序号>` | **仅主人**：只读对比当前记录与目标备份；不写入、不建备份 |
+| `%抽卡回滚 <序号>` | **仅主人**：先自动保存恢复前状态为安全备份，再通过上游 `saveGachaLog` 写入并回读核验；失败会尝试自动还原，并告知安全备份序号以便撤销 |
+
+重建的合成 S 带 `is_synthetic: true`，占位带 `is_placeholder: true`；这些是本插件的附加说明字段，不是 UIGF/SRGF 字段。**UIGF/SRGF 导入导出兼容尚未实现**；外部工具可能误计数或丢标记，详见 [数据格式说明](docs/data-format.md)。
 
 ### 2. `%菲林` 菲林账本 / 收入统计（全部劫持 ZZZ 月报）
 劫持 ZZZ 原月报的全部指令，改为黑黄风格的「菲林账本 / 收入统计」卡片图，数据来自米游社官方「零号账本」接口 + 抽卡记录接口。
@@ -99,9 +121,17 @@ ZZZ 原插件的群排名只覆盖战斗玩法（深渊/危局/爬塔等），�
 - 四个图鉴出图向 Runtime 的截图参数传 `quality:82`（见 `lib/renderOptions.js`），保持原尺寸、布局与默认格式；本插件旧配置/渲染器默认质量 90 的部署会得到更小的文件。若使用了会在 `imgType:'png'` 时忽略 quality 的渲染器，输出仍为原样；别的动作不使用此参数。
 - 上游 Nanoka 文本含 `{LAYOUT_CONSOLECONTROLLER#…}{LAYOUT_FALLBACK#摇杆}`，三个文本清洗入口保留可读的「摇杆」并移除内部标记。
 - 出图排查可搜日志 `[zzz-gacha-full][perf]`：`guide_query` 记录视图构建 `buildMs`（含该次视图数据解析与组装）、真正截图调用区间 `renderMs`（含模板写入、截图与消息出口等待）和从处理入口到结束的 `totalMs`，三者不是互斥分段，不改用它们推算网络下载耗时。另记录唯一内嵌图片数、CSS 图片字节、缺失图标数和资源摘要 `assetRevision`；`asset_sync` 记录后台结果的耗时、revision、下载/复用数与错误代码，`guide_dispatch` 记录未出图的分发路径。不记录用户消息、令牌或图片数据。
-- 图鉴视图与下载同步的行为测试在 `test/`，只使用自造的合成图鉴，不访问真实 Nanoka 数据。在插件根目录运行 `node test/run-tests.mjs`；它使用进程内测试并隔离临时数据目录，不需要 `npm install`。
+- 契约、回滚、诊断、图鉴视图与下载同步的行为测试在 `test/`，只使用自造数据与注入替身，不访问真实账号/Nanoka 数据。在插件根目录运行 `npm test`（即 `node test/run-tests.mjs`，需 Node >= 20）；它使用进程内测试并隔离临时数据目录，不需要 `npm install`。
 
-### 5. 锅巴面板配置
+### 5. 状态自检（仅主人）
+
+| 命令 | 说明 |
+| --- | --- |
+| `%zzz补全状态` / `%补全状态` | 输出插件与 Node 版本、6 项上游契约逐项结果、生效中的开关与默认值、图鉴资源快照/revision/最近错误、各下载线路的只读连通性探测 |
+
+状态命令只读：不写 `data`、不触发同步、不切换快照。代理主机与路径外的凭据/query 会脱敏；每个线路约 3 秒超时、并行探测，全部失败也不影响其它结果。逐项开关的默认值与修改方法见下节。
+
+### 6. 锅巴面板配置
 
 安装锅巴面板后，在「插件配置 → 绝区零插件扩展」里可开关以下项（**即时生效，无需重启**）：
 
@@ -117,6 +147,13 @@ ZZZ 原插件的群排名只覆盖战斗玩法（深渊/危局/爬塔等），�
 
 也可手动编辑 `config/config.json`（格式见 `config/config.example.json`）；该文件不纳入 git，更新插件不会被覆盖。
 
+## 运行环境、CI 与兼容性
+
+- **Bot 运行**：Node.js >= 20（`package.json` 的 `engines.node`）；需已安装 ZZZ-Plugin、genshin 与 miao-plugin 资源。Bot 本身不需要 Python，也不需要运行 `npm install`。
+- **图鉴资源重建脚本**：Python >= 3.12，`python -m pip install -r scripts/requirements.txt` 安装 Pillow。普通查询只读已发布快照，不需要 Python。
+- **测试**：`npm test` 不联网、使用隔离临时目录；CI（`.github/workflows/ci.yml`）在 push、PR、手动触发时运行 Node 20 与 Node 24 两档 `npm test`，并用 Python 3.12 安装 `scripts/requirements.txt` 后对资源构建脚本执行 `py_compile`（缓存放临时目录），权限只读 `contents`。
+- **上游兼容**：契约 v1 的已验证 ZZZ-Plugin 为 **2.5.4 / commit `0dd0db4a7a2ae9683fe1b5826ffe8d42c9cdde8e`**；自检不兼容时按能力给出中文降级提示，其它能力不受影响。范围、导出清单与指令优先级见 [docs/compatibility.md](docs/compatibility.md)。
+
 ## 目录结构
 
 ```
@@ -129,6 +166,7 @@ apps/guide.js         %<角色名>图鉴 代理人图鉴指令
 apps/talent.js        %<角色名>天赋 / %<角色名>命座 指令
 apps/weaponGuide.js   %<音擎名|角色名专武>图鉴 音擎图鉴指令
 apps/nanokaAssets.js  %更新图鉴资源 手动同步指令
+apps/status.js        %zzz补全状态 / %补全状态 只读自检（仅主人）
 lib/commandPrefix.js  命令前缀唯一来源（% / #zzz / #ZZZ / #绝区零）
 lib/panelRank.js      练度群排名数据层（复用 ZZZ 面板缓存/群成员映射）
 lib/nanoka.js         Nanoka 静态数据与图标缓存层
@@ -137,17 +175,21 @@ lib/guideView.js      代理人图鉴数据汇总（含 data URI 内联）
 lib/talentView.js     技能与倍率 / 意象影画数据汇总
 lib/weaponGuideView.js 音擎图鉴数据汇总
 lib/reconstruct.js    按 S 阶梯整池重建
+lib/gachaFlags.js     经上游 SingleGachaLog 重建记录时保留占位/合成标记
 lib/official.js       官方「调配统计」接口
 lib/resources.js      当前资源 cur_tickets 解析
 lib/httpJson.js       共享 HTTP JSON 超时/重试封装
 lib/gachaBackup.js    抽卡记录写前备份（保留最近 10 份）
+lib/gachaRestore.js   备份摘要、只读预览与安全恢复/撤销
+lib/upstreamContract.js 纯上游契约声明、能力隔离与字段校验
+lib/diagnostics.js    状态文本格式化、URL 脱敏与限时线路探测
 lib/groupUid.js       群成员 UID→QQ 映射（Redis Hash）
 lib/imageSet.js       图片去重内联
 lib/perf.js           出图耗时统计
 lib/fill.js / lib/offfill.js  明细补全 / 官方重建写盘
 lib/monthlyView.js    月报数据整理（收入组成/母带口径/年月解析）
 lib/config.js         插件自有配置读写（config/config.json）
-lib/mods.js           惰性复用 ZZZ-Plugin 模块（含月报接口）
+lib/mods.js           按能力惰性加载并校验 ZZZ-Plugin 模块；启动自检
 lib/resolve.js        CK/绑定解析
 lib/roleArt.js        立绘随机/按编号取图（内联 data URI）
 lib/renderOptions.js  图鉴渲染参数
@@ -156,6 +198,10 @@ config/config.json    用户实际配置（锅巴面板写入，不入库）
 scripts/build-nanoka-assets.py  按 Nanoka 上游数据构建平铺目录 + manifest
 scripts/nanoka_presentation.py  预览缩略图生成
 .github/workflows/nanoka-assets.yml  每周日同步普通资源目录到 assets 分支
+.github/workflows/ci.yml              Node 20/24 测试 + Python 3.12 脚本语法检查
+docs/architecture.md  模块分组、依赖方向与数据流
+docs/compatibility.md 上游契约、已验证版本/commit、降级与优先级
+docs/data-format.md   抽卡附加字段、备份/回滚与 UIGF/SRGF 兼容警告
 resources/common/     锅巴面板插件图标
 resources/resources/  账本+统计+群排名+图鉴卡片模板/CSS/图标
 test/                 自造数据的行为测试（node test/run-tests.mjs）

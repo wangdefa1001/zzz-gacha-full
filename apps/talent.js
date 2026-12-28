@@ -47,7 +47,7 @@ export class Talent extends plugin {
     })
     if (!view) {
       const notReady = !getAssetStatus().ready
-      await this.reply(notReady ? '图鉴资源暂未准备完成，后台仍在准备，请稍后重试（无需重启）' : `生成失败：${err?.message || '图鉴视图不可用'}`)
+      await this.reply(notReady ? '图鉴资源暂未准备完成，后台仍在准备，请稍后重试（无需重启）' : (isContractError(err) ? err.message : `生成失败：${err?.message || '图鉴视图不可用'}`))
       logQuery({ kind, started, error: { code: code || 'ASSET_NOT_READY' } })
       return true
     }

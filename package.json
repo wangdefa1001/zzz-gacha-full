@@ -1,11 +1,14 @@
 {
   "name": "zzz-gacha-full",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "private": true,
-  "description": "绝区零增强插件：全量抽卡记录补全、菲林账本、练度群排名、代理人图鉴与音擎图鉴（不改 ZZZ-Plugin 源码，复用其 dist 模块）",
+  "description": "TRSS-Yunzai 绝区零模块化增强插件：抽卡补全与安全回滚、月报账本/统计劫持、练度群排名、角色/音擎图鉴；复用 ZZZ-Plugin 模块并做契约校验",
   "main": "index.js",
   "scripts": {
     "test": "node test/run-tests.mjs"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

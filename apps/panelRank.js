@@ -48,7 +48,7 @@ export class PanelRank extends plugin {
     try {
       view = await buildPanelRank(this.e, charName, { weighted, limit, offset })
     } catch (e) {
-      await this.reply(`练度排名生成失败：${e.message || e}`)
+      await this.reply(e?.code === 'UPSTREAM_INCOMPATIBLE' ? e.message : `练度排名生成失败：${e.message || e}`)
       return true
     }
     if (view.error) {

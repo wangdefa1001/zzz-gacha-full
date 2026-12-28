@@ -19,7 +19,7 @@ export function supportGuoba() {
       link: 'https://github.com/wangdefa1001/zzz-gacha-full',
       isV3: true,
       isV2: false,
-      description: 'ZZZ-Plugin 的扩展插件：补齐全量抽卡记录、菲林账本/收入统计深色面板。可通过下方开关控制是否劫持 ZZZ 原月报指令（关闭后恢复原插件行为）。',
+      description: 'ZZZ-Plugin 的模块化扩展：抽卡补全与回滚、菲林账本/收入统计（可关劫持）、练度群排名、角色/音擎图鉴；不改上游源码，带契约自检。',
       icon: 'bi:patch-check',
       iconColor: '#ffd24a',
       iconPath: ICON,

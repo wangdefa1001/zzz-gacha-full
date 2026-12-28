@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 import plugin from '../../../lib/plugins/plugin.js'
 import { resolveBinding } from '../lib/resolve.js'
 import { fetchCurResources } from '../lib/resources.js'
-import { mods } from '../lib/mods.js'
+import { mods, isContractError } from '../lib/mods.js'
 import { resolveMonth, buildV31View, buildCollectView } from '../lib/monthlyView.js'
 import { pickRoleArt } from '../lib/roleArt.js'
 import { getConfig } from '../lib/config.js'
@@ -51,7 +51,7 @@ export class MonthlyHijack extends plugin {
   }
 
   async _uid() {
-    const m = await mods()
+    const m = await mods('monthly')
     const user = await m.NoteUser.create(this.e)
     const uid = user.getUid('zzz')
     return uid ? String(uid) : null
@@ -60,13 +60,13 @@ export class MonthlyHijack extends plugin {
   /** 绑定 + 昵称（失败不影响主流程） */
   async _context() {
     let uid
-    try { uid = await this._uid() } catch (e) { uid = null }
+    try { uid = await this._uid() } catch (e) { if (isContractError(e)) throw e; uid = null }
     if (!uid) return null
     // 登记 UID→QQ，供练度群排名使用（ZZZ 只在挑战指令登记，面板/月报不会）
     if (this.e?.group_id) await setUidAndQQ(this.e.group_id, uid, this.e.user_id)
     let ctx
     try { ctx = await resolveBinding(this.e, uid, this.e.user_id) }
-    catch (e) { return null }
+    catch (e) { if (isContractError(e)) throw e; return null }
     if (!ctx || !ctx.ck) return null
     let nickname = ''
     try {
@@ -102,12 +102,14 @@ export class MonthlyHijack extends plugin {
   async monthlyView() {
     const cfg = getConfig()
     if (cfg.hijack.ledger === false) return false // 账本劫持关闭：交回 ZZZ 原插件
-    const bound = await this._context()
+    let bound
+    try { bound = await this._context() } catch (e) { if (isContractError(e)) { await this.reply(e.message); return true } throw e }
     if (!bound) return false // 未绑定 / 无 CK：交回原插件保持原体验
     const { uid, ctx, nickname } = bound
 
     const monthArg = this._parseMonthArg()
-    const m = await mods()
+    let m
+    try { m = await mods('monthly') } catch (e) { if (isContractError(e)) { await this.reply(e.message); return true } throw e }
 
     // 月报/上月/当前持有三个请求相互独立：并发发起、各自失败回落 null（allSettled 不抛）。
     const curMonth = monthArg || resolveMonth('', '')
@@ -150,11 +152,13 @@ export class MonthlyHijack extends plugin {
   async collectView() {
     const cfg = getConfig()
     if (cfg.hijack.collect === false) return false // 统计劫持关闭：交回 ZZZ 原插件
-    const bound = await this._context()
+    let bound
+    try { bound = await this._context() } catch (e) { if (isContractError(e)) { await this.reply(e.message); return true } throw e }
     if (!bound) return false // 未绑定 / 无 CK：交回原插件
     const { uid, ctx, nickname } = bound
 
-    const m = await mods()
+    let m
+    try { m = await mods('monthly') } catch (e) { if (isContractError(e)) { await this.reply(e.message); return true } throw e }
     let monthsRaw = null
     try {
       monthsRaw = await m.getMonthlyCollect(ctx.api, ctx.deviceFp)
