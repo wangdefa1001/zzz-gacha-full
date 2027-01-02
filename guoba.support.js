@@ -44,30 +44,22 @@ export function supportGuoba() {
         },
         {
           component: 'SOFT_GROUP_BEGIN',
-          label: '练度群排名（ZZZ 未覆盖）',
+          label: '练度群排名（可选，默认关闭）',
         },
         {
           field: 'panelRank.enable',
           label: '启用练度群排名',
-          bottomHelpMessage: '开启后可用 %艾莲排名 / %艾莲排行榜 / %艾莲综合榜 查询群内角色练度排行。数据来自群友 %更新面板 后的本地缓存，不额外请求米游社。',
+          bottomHelpMessage: 'ZZZ-Plugin 3.0 已自带角色排名，本项默认关闭。开启后可用 %艾莲排名 / %艾莲排行榜 查看本插件的同款版式（会优先接管同名指令）；关闭则交回 ZZZ 原生排名。数据与参榜名单由 3.0 的 getPanelRank 提供。',
           component: 'Switch',
         },
         {
-          field: 'panelRank.maxDisplay',
-          label: '每页显示人数',
-          bottomHelpMessage: '群排名每页显示的人数，范围 1~15。',
-          component: 'InputNumber',
-          required: true,
-          componentProps: { min: 1, max: 15, placeholder: '请输入数字' },
-        },
-        {
           component: 'SOFT_GROUP_BEGIN',
-          label: '代理人图鉴（ZZZ 未覆盖）',
+          label: '代理人图鉴（第三方扩展）',
         },
         {
           field: 'guide.enable',
           label: '启用代理人图鉴',
-          bottomHelpMessage: '开启后可用 %艾莲图鉴 / %艾莲天赋 / %艾莲命座 / %艾莲专武图鉴 查看一图流角色资料、技能与倍率、意象影画、音擎图鉴。图鉴资源放在本地 data/nanoka。',
+          bottomHelpMessage: 'ZZZ-Plugin 3.0 README 建议图鉴使用第三方插件；本插件图鉴默认开启（priority 55，早于上游 wiki 默认 70）。开启后可用 %艾莲图鉴 / %艾莲天赋 / %艾莲命座 / %艾莲专武图鉴 查看一图流角色资料、技能与倍率、意象影画、音擎图鉴。图鉴资源放在本地 data/nanoka。',
           component: 'Switch',
         },
         {

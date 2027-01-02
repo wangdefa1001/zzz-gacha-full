@@ -5,62 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{@zzzStyle}}">
   <link rel="stylesheet" href="{{@rankStyle}}">
-  <title>{{title}}</title>
+  <title>{{title}} · 群内角色排名</title>
 </head>
 <body>
-<div class="wrap">
-  <h1 class="title"><span class="hash">#</span>{{charName}}面板</h1>
-  <div class="overview">{{overview}}</div>
+<div class="container"{{if theme}} style="--panel-base:{{theme.base}};--panel-ink:{{theme.ink}};--panel-accent:{{theme.accent}};--panel-light:{{theme.light}};--panel-shade:{{theme.shade}};--panel-glow:{{theme.accent}}24;--panel-glow-end:{{theme.accent}}0d;--panel-outline:{{theme.accent}}90;--panel-divider:{{theme.ink}}44;"{{/if}}>
+  <header class="banner">
+    <div class="splash"></div>
+    <div class="shadow-text">ZZZ</div>
+    {{if portrait}}<img class="portrait" src="{{@portrait}}" alt="" onerror="this.remove()">{{/if}}
+    <div class="banner-copy">
+      <div class="brand"><span class="brand-mark">ZZZ</span><span>AGENT RANKING</span><b>群内角色排名</b></div>
+      <div class="agent">
+        <h1 class="{{title.length > 6 ? 'long' : ''}}">{{title}}</h1>
+        {{if element}}<span class="element">{{element}}</span>{{/if}}
+      </div>
+      <div class="metric"><span>{{skill ? '期望伤害' : '驱动盘总分'}}</span>{{if skill}}{{skill}}{{else}}按角色评分权重计算{{/if}}</div>
+    </div>
+    <div class="stripes"></div>
+  </header>
 
-  <div class="note">
-    <h3>群排名说明</h3>
-    <ul>
-      <li><span class="dot d-red"></span><span><b>面板分排名</b>：以练度评分〔驱动盘分×2 + 技能等级 + 角色等级 + 音擎等级/精炼，S级角色与S级音擎加成更高〕为排序的群内排名</span></li>
-      <li><span class="dot d-gold"></span><span><b>加权分排名</b>：在面板分基础上叠加音擎星级、职业契合与驱动盘套装数，综合反映账号养成度</span></li>
-      <li><span class="dot d-gray"></span><span><b>排名范围</b>：本群内 / 群友通过 %更新面板 查看过的面板数据 / 可在锅巴关闭本功能</span></li>
-    </ul>
+  <div class="summary">
+    <span>参榜账号 <b>{{total}}</b></span>
+    <span>我的名次 <b>{{mine ? '#' + mine : '未上榜'}}</b></span>
+    <span class="page">PAGE <b>{{page}}</b> / {{pages}}</span>
   </div>
 
-  {{each rows row}}
-  <div class="row {{if row.no === 1}}best{{/if}}">
-    <div class="no">{{row.no}}</div>
-    <div class="avatar">
-      {{if row.avatarUrl}}<img src="{{@row.avatarUrl}}" alt="">{{else}}<span>{{row.name.slice(0,1)}}</span>{{/if}}
+  <main>
+    <div class="columns grid">
+      <span>名次</span>
+      <span>绳匠</span>
+      <span>影画</span>
+      <span>音擎</span>
+      <span>{{skill ? '驱动盘总分' : '驱动盘套装'}}</span>
+      <span>{{skill ? '期望伤害' : '驱动盘总分'}} <i></i></span>
     </div>
-    <div class="who">
-      <div class="nm">{{row.name}}</div>
-      <div class="meta">{{row.uid}} · {{row.rank}}影</div>
-    </div>
-    <div class="skills">
-      <div class="sk"><div class="lb">普攻</div><div class="v">{{row.skills[0]}}</div></div>
-      <div class="sk"><div class="lb">闪避</div><div class="v">{{row.skills[1]}}</div></div>
-      <div class="sk"><div class="lb">支援</div><div class="v">{{row.skills[2]}}</div></div>
-      <div class="sk"><div class="lb">特殊</div><div class="v">{{row.skills[3]}}</div></div>
-      <div class="sk"><div class="lb">连携</div><div class="v">{{row.skills[4]}}</div></div>
-      <div class="sk"><div class="lb">核心</div><div class="v">{{row.skills[5]}}</div></div>
-    </div>
-    <div class="vline"></div>
-    <div class="weapon">
-      <div class="ico">
-        {{if row.weaponUrl}}<img src="{{@row.weaponUrl}}" alt="">{{else}}<span>▲</span>{{/if}}
+    {{each list row}}
+    <section class="grid entry place-{{row.position}} {{row.isMe ? 'self' : ''}}">
+      <div class="place"><b>{{row.position < 10 ? '0' : ''}}{{row.position}}</b></div>
+      <div class="player">
+        <div class="avatar"><span>{{row.initial || row.nickname.slice(0, 1)}}</span>{{if row.avatar}}<img src="{{@row.avatar}}" alt="" onerror="this.remove()">{{/if}}</div>
+        <div class="identity">
+          <div class="name"><strong>{{row.nickname}}</strong>{{if row.isMe}}<em>我</em>{{/if}}</div>
+          <small>UID {{row.uid}}</small>
+        </div>
       </div>
-      <div class="info">
-        <div class="nm">{{row.weaponName}}</div>
-        <div class="meta">Lv.{{row.weaponLevel}} · {{row.weaponStar}}星</div>
+      <div class="cinema"><b class="r{{row.rank}}">{{row.rank}}影</b><small>Lv.{{row.level}}</small></div>
+      <div class="engine">
+        {{if row.weapon}}
+        <div class="disc">{{if icons[row.weapon.id]}}<img src="{{@icons[row.weapon.id]}}" alt="">{{/if}}</div>
+        <div class="weapon-info"><strong style="--letters: {{row.weapon.name.length || 1}}">{{row.weapon.name}}</strong><small><b>{{row.weapon.star}}阶</b> Lv.{{row.weapon.level}}</small></div>
+        {{else}}<small class="no-weapon">未装备音擎</small>{{/if}}
       </div>
-    </div>
-    <div class="vline"></div>
-    <div class="score">
-      <div class="lb">{{if weighted}}加权分{{else}}面板分{{/if}}</div>
-      <div class="v">{{row.score}}</div>
-    </div>
-  </div>
-  {{/each}}
+      <div class="equipment">
+        {{if skill}}<div class="score">{{if row.grade}}<span class="grade {{row.grade}}"><span class="comment">{{row.grade}}</span></span>{{/if}}{{row.score.toFixed(2)}}</div>{{/if}}
+        <div class="sets {{skill ? 'compact' : ''}}">
+          {{if !row.equipped}}未装配{{else if !row.grade}}暂无评分{{else if !row.sets.length}}无套装效果{{else}}{{each row.sets suit}}<div>{{suit[0]}} <b>×{{suit[1]}}</b></div>{{/each}}{{/if}}
+        </div>
+      </div>
+      <div class="result">
+        <div class="value {{row.value.length > 9 ? 'wide' : ''}}">{{if !skill && row.grade}}<span class="grade {{row.grade}}"><span class="comment">{{row.grade}}</span></span>{{/if}}{{row.value}}</div>
+        <div class="track"><i style="width: {{row.percentage}}%"></i></div>
+      </div>
+      <div class="skill-table">
+        <span class="skill-caption">技能等级</span>
+        <div class="skill-cell"><span class="skill-name">普攻</span><b class="skill-level">{{row.skills ? row.skills[0] : '—'}}</b></div>
+        <div class="skill-cell"><span class="skill-name">闪避</span><b class="skill-level">{{row.skills ? row.skills[1] : '—'}}</b></div>
+        <div class="skill-cell"><span class="skill-name">支援</span><b class="skill-level">{{row.skills ? row.skills[2] : '—'}}</b></div>
+        <div class="skill-cell"><span class="skill-name">特殊</span><b class="skill-level">{{row.skills ? row.skills[3] : '—'}}</b></div>
+        <div class="skill-cell"><span class="skill-name">连携</span><b class="skill-level">{{row.skills ? row.skills[4] : '—'}}</b></div>
+        <div class="skill-cell"><span class="skill-name">核心</span><b class="skill-level">{{row.skills ? row.skills[5] : '—'}}</b></div>
+      </div>
+    </section>
+    {{/each}}
+  </main>
 
-  {{if hasNext}}
-  <div class="next">{{nextCmd}}</div>
-  {{/if}}
-  <div class="foot">Created By TRSS-Yunzai &amp; zzz-gacha-full</div>
+  <footer>
+    <span>在本群发送 <b>%更新面板</b> 或 <b>%更新展柜面板</b> 即可参与</span>
+    {{if pages > 1}}<span>{{page === pages ? '首页' : '下一页'}} <b>%{{name}}排名{{page === pages ? '' : page + 1}}</b></span>{{/if}}
+  </footer>
+  <div class="copyright">Data from ZZZ-Plugin 3.0 getPanelRank · zzz-gacha-full</div>
 </div>
 </body>
 </html>

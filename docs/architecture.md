@@ -27,17 +27,19 @@
 
 数据流：`指令 → monthlyHijack → 校验开关/绑定 → mods(cap=monthly) → 并行 getMonthly/getMonthlyCollect 与 fetchCurResources → view 模型 → 模板 resources/index 或 resources/collect → 失败时纯文本兜底（仍不伪造缺失数据）`。
 
-### 练度排行
+### 练度排行（可选，默认关闭）
 
 | 文件 | 职责 |
 | --- | --- |
-| `apps/panelRank.js` | `%<角色名>排名` / 综合榜，群可见性、分页与主人权限 |
-| `lib/panelRank.js` | 读取上游面板缓存、群成员映射、练度分计算、头像/音擎资源获取 |
-| `lib/groupUid.js` | 群 UID↔QQ 映射（Redis Hash，兼容旧映射迁移） |
+| `apps/panelRank.js` | 默认 `panelRank.enable=false` 直接返回 false 交回 3.0；显式开启后匹配 `%<角色名>排名`/`排行榜`，调用 3.0 `getPanelRank` 并用同款版式出图 |
+| `lib/panelRank.js` | 3.0 `getPanelRank` 的薄适配：别名解析、返回结构校验、透传 `total/mine/page/pages/theme/list`；不自算分或名单 |
+| `lib/groupUid.js` | 本插件自有的群 UID↔QQ Hash（给旧补全/映射路径用）；3.0 已删 `rank.js:getUid2QQsMapping`，不再依赖 |
 
-数据流：`指令 → panelRank app → mods(cap=panelRank) → getPanelData/getUid2QQsMapping/角色别名 → ZZZAvatarInfo(校验 id 与 proficiency_score) → 排序分页 → 模板 resources/rank → 回复`。退群成员被过滤；缺面板的群友不进榜。
+数据流：`启用时 指令 → panelRank app → mods(cap=panelRank) → charAliasToId → getPanelRank(e,id,page) → checkPanelRankShape → 模板 resources/rank → 回复`。关闭时不到这一步；参榜名单、隐藏与期望伤害/盘分排序都归 3.0。
 
 ### 图鉴资源
+
+> 3.0 README「攻略、图鉴」明确建议使用第三方插件；本插件图鉴（guide/talent 55、weaponGuide 54）默认开启且先于上游 wiki 默认 70，wiki 仅为保底。
 
 | 文件 | 职责 |
 | --- | --- |
@@ -58,7 +60,7 @@
 | 文件 | 职责 |
 | --- | --- |
 | `index.js` | 并行加载 apps，注册导出；异步、只读且不阻塞的上游契约自检 |
-| `lib/upstreamContract.js` | 纯数据契约：模块/导出清单、6 个能力依赖、错误类型、抽卡结构/面板字段校验 |
+| `lib/upstreamContract.js` | 纯数据契约：模块/导出清单、6 个能力依赖、错误类型、抽卡结构/getPanelRank 结构校验 |
 | `lib/mods.js` | 按能力懒加载并缓存上游模块、校验后返回隔离对象；`checkUpstream()` 只读诊断；统一中文降级提示 |
 | `lib/diagnostics.js`、`apps/status.js` | 纯状态格式化、URL 脱敏、限时并行只读探测；主人级 `%zzz补全状态`/`%补全状态` |
 | `lib/commandPrefix.js` | 全部指令前缀唯一来源（`%`、`#zzz`、`#ZZZ`、`#绝区零`） |

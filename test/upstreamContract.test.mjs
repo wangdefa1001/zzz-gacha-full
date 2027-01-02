@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { UPSTREAM_SPECS, CAPABILITIES, checkUpstreamModules, assembleCapability, UpstreamContractError, isContractError, checkGachaLogShape, checkPanelAvatarShape, upstreamCompatHint } from '../lib/upstreamContract.js'
+import { CONTRACT_VERSION, UPSTREAM_SPECS, CAPABILITIES, checkUpstreamModules, assembleCapability, UpstreamContractError, isContractError, checkGachaLogShape, checkPanelRankShape, upstreamCompatHint } from '../lib/upstreamContract.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 function goodLoaded() {
@@ -24,7 +24,7 @@ test('upstream contract: 完整模块全部通过并按能力隔离', () => {
   for (const cap of Object.keys(CAPABILITIES)) {
     const r = assembleCapability(loaded, cap)
     assert.equal(r.ok, true)
-    const expectedTypes = { gacha: ['getGachaLog', 'saveGachaLog', 'SingleGachaLog', 'sleep'], monthly: ['getMonthly', 'getMonthlyCollect', 'NoteUser', 'MysZZZApi', 'getAuthKey'], panelRank: ['getPanelData', 'getUid2QQsMapping', 'isUserRankAllowed', 'ZZZAvatarInfo', 'getSquareAvatar', 'getWeaponImage'], group: ['NoteUser', 'getUid2QQsMapping'], enumerate: ['UserDB', 'NoteUser'], aliases: ['charNameToId', 'charAliasToId'] }
+    const expectedTypes = { gacha: ['getGachaLog', 'saveGachaLog', 'SingleGachaLog', 'sleep'], monthly: ['getMonthly', 'getMonthlyCollect', 'NoteUser', 'MysZZZApi', 'getAuthKey'], panelRank: ['getPanelRank', 'charNameToId', 'charAliasToId', 'getPanelData', 'skillLevels'], group: ['NoteUser'], enumerate: ['UserDB', 'NoteUser'], aliases: ['charNameToId', 'charAliasToId'] }
     for (const k of expectedTypes[cap]) assert.equal(typeof r.values[k], 'function', cap + '.' + k)
   }
 })
@@ -54,10 +54,32 @@ test('upstream contract: 枚举与面板字段形状校验', () => {
   assert.equal(checkGachaLogShape(null).ok, false)
   assert.equal(checkGachaLogShape({ 独家频段: {} }).ok, false)
   assert.equal(checkGachaLogShape({ 独家频段: [{}], 音擎频段: 'bad' }).ok, false)
-  assert.equal(checkPanelAvatarShape({ id: '1191', proficiency_score: 0 }).ok, true)
-  assert.equal(checkPanelAvatarShape({ id: '1191', proficiency_score: undefined }).ok, false)
-  assert.equal(checkPanelAvatarShape({ id: '1191', proficiency_score: 'oops' }).ok, false)
-  assert.equal(checkPanelAvatarShape({ id: '', proficiency_score: 3 }).ok, false)
+  const goodView = { total: 1, mine: 1, page: 1, pages: 1, list: [{ position: 1, uid: '100', nickname: '绳匠', value: '12,345', percentage: '100.00', score: 88.5 }] }
+  assert.equal(checkPanelRankShape(goodView).ok, true)
+  assert.equal(checkPanelRankShape(null).ok, false)
+  assert.equal(checkPanelRankShape({ ...goodView, list: [] }).ok, false)
+  assert.equal(checkPanelRankShape({ ...goodView, total: undefined }).ok, false)
+  assert.equal(checkPanelRankShape({ ...goodView, list: [{ ...goodView.list[0], value: undefined }] }).ok, false)
+  assert.equal(checkPanelRankShape({ ...goodView, list: [{ ...goodView.list[0], score: 'oops' }] }).ok, false)
+})
+
+test('upstream contract v2: 3.0 导出集不再要求已删的 getUid2QQsMapping，新增 getPanelRank', () => {
+  assert.equal(CONTRACT_VERSION, 2)
+  assert.equal(UPSTREAM_SPECS.some((s) => s.exports.some(([name]) => name === 'getUid2QQsMapping' || name === 'isUserRankAllowed')), false)
+  const loaded = goodLoaded()
+  assert.equal(typeof loaded.panelRankApi.getPanelRank, 'function')
+  assert.equal(assembleCapability(loaded, 'panelRank').values.getPanelRank, loaded.panelRankApi.getPanelRank)
+  assert.equal(typeof loaded.db.getPanelData, 'function'); assert.equal(typeof loaded.skillModel.skillLevels, 'function')
+  assert.equal(assembleCapability(loaded, 'panelRank').values.getPanelData, loaded.db.getPanelData)
+  assert.equal(assembleCapability(loaded, 'panelRank').values.skillLevels, loaded.skillModel.skillLevels)
+  delete loaded.skillModel.skillLevels
+  assert.throws(() => assembleCapability(loaded, 'panelRank'), (e) => e.code === 'UPSTREAM_INCOMPATIBLE' && e.missing.some((m) => m.includes('skillLevels')))
+  loaded.skillModel.skillLevels = () => {}
+  const group = assembleCapability(loaded, 'group')
+  assert.equal(group.ok, true); assert.equal('getUid2QQsMapping' in group.values, false)
+  delete loaded.panelRankApi.getPanelRank
+  assert.throws(() => assembleCapability(loaded, 'panelRank'), (e) => e.code === 'UPSTREAM_INCOMPATIBLE' && e.missing.some((m) => m.includes('getPanelRank')))
+  assert.equal(assembleCapability(loaded, 'group').ok, true)
 })
 
 test('upstream contract: 内部调用点显式声明合法能力，无裸 mods() 残留', () => {
@@ -65,7 +87,7 @@ test('upstream contract: 内部调用点显式声明合法能力，无裸 mods()
   for (const dir of ['apps', 'lib']) for (const f of fs.readdirSync(path.join(root, dir)).filter((x) => x.endsWith('.js'))) files.push(path.join(root, dir, f))
   assert.equal(files.some((f) => fs.readFileSync(f, 'utf8').includes('await mods()')), false)
   const used = new Set()
-  for (const f of files) { for (const m of fs.readFileSync(f, 'utf8').matchAll(/await mods\('([a-zA-Z]+)'\)/g)) used.add(m[1]) }
+  for (const f of files) { for (const m of fs.readFileSync(f, 'utf8').matchAll(/await (?:mods|modLoader)\('([a-zA-Z]+)'\)/g)) used.add(m[1]) }
   for (const cap of used) assert.ok(cap in CAPABILITIES || cap === 'all', 'unknown capability ' + cap)
   assert.ok(used.has('gacha') && used.has('monthly') && used.has('panelRank') && used.has('aliases'))
 })

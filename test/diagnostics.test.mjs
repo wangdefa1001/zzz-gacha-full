@@ -34,13 +34,13 @@ test('diagnostics: 状态报告包含契约/开关/图鉴/探测且不回显密�
   const text = formatStatusReport({
     packageInfo: { version: '1.0.1', engines: { node: '>=20' } }, nodeVersion: 'v24.0.0', nodeOk: true, enginesNode: '>=20',
     upstream: { checkedAt: 'now', ok: false, capabilities: { gacha: { ok: true }, monthly: { ok: false, missing: ['monthly.getMonthly'], message: 'ZZZ-Plugin 依赖契约不兼容（影响：月报账本/统计）' }, panelRank: { ok: true }, group: { ok: true }, enumerate: { ok: true }, aliases: { ok: true } } },
-    config: { hijack: { ledger: true, collect: false }, panelRank: { enable: false, maxDisplay: 12 }, guide: { enable: true, autoUpdateAssets: false } },
+    config: { hijack: { ledger: true, collect: false }, panelRank: { enable: false }, guide: { enable: true, autoUpdateAssets: false } },
     asset: { ready: true, revision: rev, legacy: false, schema: 2, lastError: 'ASSET_BAD_HASH', failures: 2, retryAt: 0 },
     probes: [{ url: 'https://proxy.example', ok: true, status: 200, ms: 12, revision: rev, sameAsLocal: true }],
   })
   assert.match(text, /zzz-gacha-full 1\.0\.1/); assert.match(text, new RegExp('契约 v' + CONTRACT_VERSION))
   assert.match(text, /月报账本\/统计：✗/); assert.match(text, /抽卡补全：✓/)
-  assert.match(text, /劫持月报账本：开启/); assert.match(text, /劫持月报统计：关闭/); assert.match(text, /每页 12 人/)
+  assert.match(text, /劫持月报账本：开启/); assert.match(text, /劫持月报统计：关闭/); assert.match(text, /练度群排名（可选，3.0 已自带角色排名）：关闭/); assert.match(text, /分页跟随 3.0 设置/) 
   assert.match(text, /图鉴资源自动同步：关闭/); assert.match(text, /schema 2 · revision bbbbbbbbbbbb/); assert.match(text, /ASSET_BAD_HASH/); assert.match(text, /与本地相同/)
   assert.equal(text.includes('user:pass'), false)
 })

@@ -4,8 +4,7 @@
     "collect": true
   },
   "panelRank": {
-    "enable": true,
-    "maxDisplay": 15
+    "enable": false
   },
   "guide": {
     "enable": true,
